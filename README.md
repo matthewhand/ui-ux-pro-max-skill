@@ -1,5 +1,9 @@
 # [UI UX Pro Max](https://uupm.cc)
 
+> **Fork addition · [Visual Workshop](docs/visual-workshop/README.md)**
+> Create editable logo and campaign SVGs, check contrast and type fit, and compare design concepts in an offline review board. This optional companion runs separately from the upstream installer.
+
+
 <p align="center">
   <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.az.md">🇦🇿 Azərbaycanca</a> |
   <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.ar.md">🇸🇦 العربية</a> |

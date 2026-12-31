@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="title desc">
+<title id="title">Fold Press</title>
+<desc id="desc">Fold Press / bloom symbol</desc>
+<rect width="1200" height="300" fill="#FFF3DD"/>
+<g transform="translate(35 45) scale(2.1)" fill="#201637"><path transform="rotate(0 50 50)" d="M50 39 Q24 11 50 3 Q68 16 50 39Z"/><path transform="rotate(45 50 50)" d="M50 39 Q24 11 50 3 Q68 16 50 39Z"/><path transform="rotate(90 50 50)" d="M50 39 Q24 11 50 3 Q68 16 50 39Z"/><path transform="rotate(135 50 50)" d="M50 39 Q24 11 50 3 Q68 16 50 39Z"/><path transform="rotate(180 50 50)" d="M50 39 Q24 11 50 3 Q68 16 50 39Z"/><path transform="rotate(225 50 50)" d="M50 39 Q24 11 50 3 Q68 16 50 39Z"/><path transform="rotate(270 50 50)" d="M50 39 Q24 11 50 3 Q68 16 50 39Z"/><path transform="rotate(315 50 50)" d="M50 39 Q24 11 50 3 Q68 16 50 39Z"/><circle cx="50" cy="50" r="6"/></g><text x="275" y="195" font-size="137" font-family="Arial, sans-serif" font-weight="700" text-anchor="start" fill="#201637">Fold Press</text>
+</svg>

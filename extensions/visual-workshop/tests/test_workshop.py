@@ -1,0 +1,156 @@
+"""Exercise the public CLI in a fresh working directory with no project imports."""
+import base64
+import hashlib
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+import zlib
+
+SKILL = Path(__file__).resolve().parents[1]
+ENTRY = SKILL / "scripts/workshop.py"
+TEMPLATES = SKILL / "templates"
+
+
+class Images(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.images = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "img":
+            self.images.append(dict(attrs))
+        if tag in ("script", "iframe", "object", "embed", "link"):
+            raise AssertionError(f"unexpected {tag}")
+
+
+def tiny_png():
+    def chunk(name, data):
+        return (struct.pack(">I", len(data)) + name + data +
+                struct.pack(">I", zlib.crc32(name + data)))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+            + chunk(b"tEXt", b"Comment\x00private metadata")
+            + chunk(b"IDAT", zlib.compress(b"\x00\x12\x34\x56")) + chunk(b"IEND", b""))
+
+
+class Workshop(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.base = Path(folder.name)
+        self.template = TEMPLATES / "banner.json"
+        self.data = json.loads(self.template.read_bytes())
+
+    def invoke(self, *extra, source=None, name="proof", success=True):
+        if not source:
+            source = self.base / "brief.json"
+            source.write_text(json.dumps(self.data), encoding="utf-8")
+        target = self.base / name
+        result = subprocess.run([sys.executable, "-I", ENTRY, source, "--out", target, *extra],
+                                cwd=self.base, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0 if success else 2, result.stderr)
+        self.assertNotIn(b"Traceback", result.stderr)
+        if success:
+            self.assertEqual(Path(result.stdout.decode().strip()), target / "board.html")
+            return {p.name: p.read_bytes() for p in target.iterdir()}
+        self.assertFalse(target.exists())
+
+    def test_all_templates_reproducible(self):
+        for name in ("banner", "logo", "campaign"):
+            path = TEMPLATES / (name + ".json")
+            files = self.invoke(source=path, name=name)
+            self.assertEqual(files, self.invoke(source=path, name=name+"-again"))
+            report = json.loads(files.pop("report.json"))
+            self.assertEqual({k: hashlib.sha256(v).hexdigest() for k, v in files.items()},
+                             report["sha256"])
+            self.assertEqual(len(files), 10)
+            self.assertEqual(report["comparison"], "generated baseline")
+            self.assertEqual(len(report["layouts"]), 3)
+            parser = Images()
+            parser.feed(files["board.html"].decode())
+            self.assertEqual(len(parser.images), 9)
+            for img in parser.images:
+                self.assertTrue(img["src"].startswith("data:image/svg+xml;base64,"))
+                self.assertIn("alt", img)
+            for key in ("banner", "square", "portrait", "logo", "reverse", "mono", "mark", "baseline"):
+                root = ET.fromstring(files[key+".svg"])
+                self.assertEqual(root.get("role"), "img")
+                self.assertEqual(root.get("viewBox"), f"0 0 {root.get('width')} {root.get('height')}")
+                self.assertTrue(root[0].text and root[1].text)
+                self.assertEqual(root.get("aria-labelledby"), root[0].get("id")+" "+root[1].get("id"))
+                if key in report["layouts"]:
+                    layout = report["layouts"][key]
+                    self.assertGreaterEqual(layout["headline_px"], 52)
+                    self.assertEqual(" ".join(layout["lines"]), root[0].text)
+
+    def test_copy_stays_text_and_provider_note_omits_names(self):
+        self.data.update(brand='A & B "House"', headline="<script> hi",
+                         audience="<i>private</i>", purpose="Sample $brand")
+        files = self.invoke()
+        self.assertNotIn(b"<script>", files["board.html"])
+        self.assertIn(b"&lt;i&gt;private", files["board.html"])
+        self.assertEqual(ET.fromstring(files["banner.svg"])[0].text, self.data["headline"])
+        self.assertNotIn(b"House", files["direction.txt"])
+        self.assertNotIn(b"private", files["direction.txt"])
+
+    def test_invalid_fields(self):
+        for change in ({"rights": "unknown"}, {"ink": "#AAAAAA"}, {"accent": "#FFFFFF"},
+                       {"paper": "url(file)"}, {"type": "remote"}, {"brand": "A\nB"},
+                       {"brand": "A\u202e"}, {"purpose": 2}, {"headline": "W"*45},
+                       {"unexpected": "data"}, {"action": ""}, {"motif": "custom"}):
+            with self.subTest(change=change):
+                self.data = dict(json.loads(self.template.read_bytes()), **change)
+                self.invoke(success=False)
+
+    def test_extreme_contrast(self):
+        self.data.update(ink="#FFFFFF", accent="#FFFFFF", paper="#000000")
+        report = json.loads(self.invoke()["report.json"])
+        self.assertEqual(report["contrast_on_paper"], {"text": 21, "graphic": 21})
+
+    def test_bad_json(self):
+        for raw in (b'{"key":1,"key":2}', b"[]", b"{}", b"\xff", b" "*16385, b"["*1200):
+            path = self.base / "bad.json"
+            path.write_bytes(raw)
+            self.invoke(source=path, success=False)
+
+    def test_existing_output_preserved(self):
+        target = self.base / "exists"
+        target.mkdir()
+        marker = target / "mark.svg"
+        marker.write_bytes(b"original")
+        result = subprocess.run([sys.executable, "-I", ENTRY, self.template, "--out", target],
+                                cwd=self.base, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(marker.read_bytes(), b"original")
+        self.assertEqual(list(target.iterdir()), [marker])
+
+    def test_png_pair_and_metadata(self):
+        path = self.base / "image.png"
+        path.write_bytes(tiny_png())
+        files = self.invoke("--compare", path, path, "Old view", "New view")
+        parser = Images()
+        parser.feed(files["board.html"].decode())
+        photos = [i for i in parser.images if i["src"].startswith("data:image/png;")]
+        self.assertEqual([i["alt"] for i in photos], ["Old view", "New view"])
+        for img in photos:
+            raw = base64.b64decode(img["src"].split(",")[1])
+            self.assertIn(b"IDAT", raw)
+            self.assertNotIn(b"private metadata", raw)
+        self.assertEqual(json.loads(files["report.json"])["comparison"], "supplied PNGs")
+
+    def test_reject_bad_png_or_alt(self):
+        path = self.base / "bad.png"
+        for raw in (b"<svg/>", tiny_png().replace(b"private", b"changed"), tiny_png()[:-1]):
+            path.write_bytes(raw)
+            self.invoke("--compare", path, path, "Old", "New", success=False)
+        path.write_bytes(tiny_png())
+        self.invoke("--compare", path, path, "", "New", success=False)
+
+
+if __name__ == "__main__":
+    unittest.main()

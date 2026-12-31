@@ -1,0 +1,4 @@
+interface:
+  display_name: "Visual Workshop"
+  short_description: "Build editable logo and banner proofs with a review board"
+  default_prompt: "Use $visual-workshop to prepare an offline identity and campaign review from an approved brief."
