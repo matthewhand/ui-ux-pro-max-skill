@@ -60,6 +60,71 @@ class Workshop(unittest.TestCase):
             return {p.name: p.read_bytes() for p in target.iterdir()}
         self.assertFalse(target.exists())
 
+    def test_journey_is_deterministic_and_does_not_claim_acceptance(self):
+        path = TEMPLATES / "journey.json"
+        files = self.invoke("--journey", source=path)
+        self.assertEqual(files, self.invoke("--journey", source=path, name="repeat"))
+        self.assertEqual(set(files), {"board.html", "report.json"})
+        report = json.loads(files["report.json"])
+        self.assertEqual(report["declared_actions"],
+                         {"desktop": {"before": 7, "after": 5}, "mobile": {"before": 9, "after": 6}})
+        self.assertEqual(report["supplied_before_frames"], [])
+        self.assertEqual(report["sha256"]["board.html"], hashlib.sha256(files["board.html"]).hexdigest())
+        self.assertEqual(len(report["acceptance"]), 11)
+        self.assertTrue(all(row["result"] == "unverified" for row in report["acceptance"].values()))
+        board = files["board.html"].decode()
+        self.assertEqual(board.count("Synthetic before"), 5)
+        self.assertEqual(board.count("<b>Conceptual after</b>"), 5)
+        self.assertLess(board.index("Acceptance matrix"), board.index("Product impact"))
+        self.assertLess(board.index("Product impact"), board.index("Revised plan"))
+        self.assertEqual(report["impact"]["choice"], "restructure")
+        self.assertEqual(len(report["impact"]["options"]), 6)
+        self.assertEqual(len(report["score_order"]), 7)
+
+    def test_journey_partial_evidence_and_escaping(self):
+        self.data = json.loads((TEMPLATES / "journey.json").read_bytes())
+        image = self.base / "local.png"
+        image.write_bytes(tiny_png())
+        self.invoke("--journey", "--capture", "1", image, success=False)
+        self.data.update(source="review", baseline="Build 17")
+        self.data["frames"][0]["before"] = 'Item "A" <tag>'
+        self.data["impact"]["plan"] = "<script>demo</script>"
+        files = self.invoke("--journey", "--capture", "1", image, "--capture", "3", image, name="partial")
+        board = files["board.html"].decode()
+        parsed = Images()
+        parsed.feed(board)
+        self.assertEqual(len(parsed.images), 2)
+        self.assertEqual(parsed.images[0]["alt"], self.data["frames"][0]["before"])
+        self.assertEqual(board.count("Before · no capture"), 3)
+        self.assertEqual(board.count("Before · supplied capture"), 2)
+        self.assertNotIn(str(self.base), board)
+        self.assertEqual(json.loads(files["report.json"])["supplied_before_frames"], [1, 3])
+        self.invoke("--journey", "--capture", "1", image, "--capture", "1", image, success=False)
+        self.invoke("--journey", "--capture", "6", image, success=False)
+        self.invoke("--journey", "--compare", image, image, "Old", "New", success=False)
+        self.invoke("--capture", "1", image, success=False)
+
+    def test_journey_requires_workflow_and_revised_plan(self):
+        invalid = [
+            lambda d: d.update(frames=d["frames"][:1]),
+            lambda d: d["desktop"].update(before=[]),
+            lambda d: d["mobile"].pop("after"),
+            lambda d: d["exceptions"].pop("resume"),
+            lambda d: d["frames"][1].pop("state"),
+            lambda d: d["impact"]["options"].pop("keep"),
+            lambda d: d["impact"]["options"]["split"][0].pop(),
+            lambda d: d["impact"]["options"]["add"][0].__setitem__(0, True),
+            lambda d: d["impact"]["options"]["merge"][0].__setitem__(3, 6),
+            lambda d: d["impact"].update(choice="automatic"),
+            lambda d: d["impact"].update(reason=""),
+            lambda d: d["impact"].pop("rollback"),
+            lambda d: d["impact"].pop("acceptance"),
+        ]
+        for change in invalid:
+            self.data = json.loads((TEMPLATES / "journey.json").read_bytes())
+            change(self.data)
+            self.invoke("--journey", success=False)
+
     def test_all_templates_reproducible(self):
         for name in ("banner", "logo", "campaign"):
             path = TEMPLATES / (name + ".json")

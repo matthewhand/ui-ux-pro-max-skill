@@ -43,13 +43,18 @@ def contrast(a, b):
     return (hi + .05) / (lo + .05)
 
 
-def brief(path):
+def read_object(path):
     require(path.is_file(), "expected a regular JSON file")
     with path.open("rb") as f:
         raw = f.read(16385)
     require(len(raw) <= 16384, "brief exceeds 16 KiB")
     data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
     require(isinstance(data, dict), "expected a JSON object")
+    return data
+
+
+def brief(path):
+    data = read_object(path)
     keys = set(LIMITS) | set(CHOICES) | set(COLORS)
     require(set(data) == keys, "check missing or unknown fields against templates")
     for key, value in data.items():
@@ -291,7 +296,108 @@ def direction(b):
             "Inspect rights, crop and contrast before placing approved text separately.\n")
 
 
-def build(args):
+JOURNEY_CHECKS = {
+    "Steps": "Count deliberate actions from entry through return. Meet each proposed budget without skipping confirmation.",
+    "Context": "Keep selection, query, draft and return anchor across all transitions. Zero unintended resets.",
+    "Identity": "Reorder two identically named rows. Zero actions on the wrong ID.",
+    "Keyboard": "Complete and reverse the path with no pointer. No traps. Return focus to the source.",
+    "Touch": "Complete without hover. Check all action targets at 44 × 44 CSS pixels or larger.",
+    "Reflow": "Resize 320 → 768 → 1280 → 320 mid-task. No overflow, draft loss or repeated submission.",
+    "Empty": "Offer at least one valid next step and a way back. No phantom selections.",
+    "Error / retry": "Fail once, retry once. At most one committed change and one success announcement.",
+    "Stale": "Change the source revision before confirmation. Zero silent overwrites.",
+    "Resume": "Interrupt at the decision. Resume on the same ID after checking freshness.",
+    "Cancel / undo": "Cancel commits zero changes. Undo restores the recorded prior state exactly once.",
+}
+
+
+def journey(args):
+    data = read_object(args.brief)
+    require(set(data) == {"goal", "baseline", "source", "desktop", "mobile", "frames", "exceptions", "impact"}
+            and data["source"] in ("synthetic", "review"), "check journey fields or source")
+
+    def clean(value):
+        require(isinstance(value, str) and value.strip() and value.isprintable() and len(value) <= 320,
+                "use 1 to 320 printable characters per journey label")
+        return escape(value)
+
+    frames = data["frames"]
+    require(isinstance(frames, list) and 2 <= len(frames) <= 10, "provide 2 to 10 screens")
+    captures = {}
+    for number, path in args.capture:
+        index = int(number)
+        require(data["source"] == "review" and 1 <= index <= len(frames) and index not in captures,
+                "use a unique one-based review frame for each capture")
+        captures[index] = screenshot(Path(path))
+
+    routes, panels, exceptions, checks = [], [], [], []
+    counts = {}
+    for device in ("desktop", "mobile"):
+        route = data[device]
+        require(isinstance(route, dict) and set(route) == {"before", "after"}, "supply both paths")
+        counts[device] = {}
+        for phase, label in (("before", "Before"), ("after", "Conceptual after")):
+            steps = route[phase]
+            require(isinstance(steps, list) and 1 <= len(steps) <= 32, "provide 1 to 32 actions per path")
+            counts[device][phase] = len(steps)
+            path = " → ".join(map(clean, steps))
+            routes.append(f'<div class="{phase}"><b>{device.title()} · {label} · {len(steps)} actions</b>'
+                          f'<p>{path}</p></div>')
+
+    for i, frame in enumerate(frames, 1):
+        require(isinstance(frame, dict) and set(frame) == {"screen", "before", "after", "state", "action"},
+                "each frame needs a screen, before, after, action and state")
+        title, before, after, state = (clean(frame[k]) for k in ("screen", "before", "after", "state"))
+        evidence = "Synthetic before" if data["source"] == "synthetic" else "Before · no capture"
+        image = ""
+        if i in captures:
+            evidence = "Before · supplied capture"
+            image = f'<img src="{captures[i]}" alt="{before}">'
+        panels.append(f'<section><h3>{i:02} / {title}</h3><div class="pair">'
+                      f'<div class="before"><b>{evidence}</b>{image}<p>{before}</p></div>'
+                      f'<div class="after"><b>Conceptual after</b><p>{after}</p>'
+                      f'<span class="action">{clean(frame["action"])}</span></div></div>'
+                      f'<p class="state">Carry forward · {state}</p></section>')
+
+    states = ("empty", "error", "stale", "resume", "cancel", "undo")
+    require(isinstance(data["exceptions"], dict) and set(data["exceptions"]) == set(states),
+            "cover empty, error, stale, resume, cancel and undo")
+    for state in states:
+        exceptions.append(f'<div><b>{state.title()}</b><p>{clean(data["exceptions"][state])}</p></div>')
+    for name, threshold in JOURNEY_CHECKS.items():
+        checks.append(f'<li><strong>{name}</strong><span>{threshold}</span><em>Unverified</em></li>')
+    impact = data["impact"]
+    choices = ("keep", "split", "add", "merge", "remove", "restructure")
+    dimensions = ("User benefit", "Navigation and context", "State ownership", "Build and upkeep",
+                  "Migration and rollback", "Accessibility", "Compatibility")
+    narrative = ("users", "boundaries", "reason", "plan", "sequence", "rollback", "acceptance")
+    require(isinstance(impact, dict) and set(impact) == set(narrative) | {"choice", "options"}
+            and impact["choice"] in choices and isinstance(impact["options"], dict)
+            and set(impact["options"]) == set(choices), "supply a complete impact analysis and decision")
+    options = []
+    for choice in choices:
+        option = impact["options"][choice]
+        require(isinstance(option, list) and len(option) == 2 and isinstance(option[0], list)
+                and len(option[0]) == len(dimensions) and all(type(n) is int and 1 <= n <= 5
+                for n in option[0]), "score each option on all seven dimensions from 1 to 5")
+        ratings = "".join(f'<span>{d} <strong>{n}</strong></span>' for d, n in zip(dimensions, option[0]))
+        options.append(f'<div><b>{choice.title()}</b><p>{clean(option[1])}</p>'
+                       f'<div class="scores">{ratings}</div></div>')
+    template = Template((ROOT / "assets/journey.html").read_text("utf-8"))
+    board_html = template.substitute(goal=clean(data["goal"]), baseline=clean(data["baseline"]),
+                                     source=data["source"].title(), routes="".join(routes),
+                                     panels="".join(panels), exceptions="".join(exceptions),
+                                     checks="".join(checks), options="".join(options),
+                                     choice=impact["choice"].title(), **{k: clean(impact[k]) for k in narrative})
+    return {"board.html": board_html}, {
+        "format": 1, "baseline": data["baseline"], "source": data["source"],
+        "goal": data["goal"], "supplied_before_frames": sorted(captures),
+        "impact": impact, "score_order": dimensions, "declared_actions": counts, "after": "conceptual",
+        "acceptance": {k: {"target": v, "result": "unverified"} for k, v in JOURNEY_CHECKS.items()},
+        "sha256": {"board.html": sha256(board_html.encode()).hexdigest()}}
+
+
+def campaign(args):
     data, ratios = brief(args.brief)
     art = identity(data)
     art["baseline"] = proof(data)
@@ -307,6 +413,13 @@ def build(args):
               "layouts": sizes, "manual_checks": ["name and symbol clearance", "copy and claims",
               "glyphs and clipping at delivery size", "crop", "alt text", "privacy and metadata"],
               "sha256": {name: sha256(value.encode()).hexdigest() for name, value in outputs.items()}}
+    return outputs, report
+
+
+def build(args):
+    require(not args.journey or not args.compare, "use --capture with --journey")
+    require(not args.capture or args.journey, "captures require --journey")
+    outputs, report = journey(args) if args.journey else campaign(args)
     outputs["report.json"] = json.dumps(report, indent=2, sort_keys=True) + "\n"
     require(not args.out.exists(), "choose a fresh output directory")
     args.out.mkdir(mode=0o700)
@@ -321,6 +434,9 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="new folder under a trusted local parent")
     parser.add_argument("--compare", nargs=4, metavar=("BEFORE.png", "AFTER.png", "BEFORE_ALT", "AFTER_ALT"),
                         help="compare two approved local PNGs instead of the generated study")
+    parser.add_argument("--journey", action="store_true", help="review a journey JSON instead of a campaign")
+    parser.add_argument("--capture", action="append", nargs=2, default=[], metavar=("FRAME", "BEFORE.png"),
+                        help="attach an approved local before PNG to a numbered journey frame")
     args = parser.parse_args()
     try:
         build(args)

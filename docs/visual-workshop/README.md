@@ -43,6 +43,13 @@ larger screens, no horizontal scrolling and no network requests. Read the live
 text in each export and verify colors and crop at final size. Compare supplied PNGs
 only with permission. Generated baselines are fictional.
 
+## Review the whole workflow
+
+Run `python3 -I scripts/workshop.py templates/journey.json --journey --out ../../../journey-proof`
+from the companion directory. The [journey guide](../../extensions/visual-workshop/references/journey.md)
+covers evidence, multi-screen storyboards, desktop and mobile paths, recovery, product
+tradeoffs and a revised implementation plan. This mode produces a board and a JSON report.
+
 ## Review a reusable UI
 
 Use the [review criterion](../../extensions/visual-workshop/references/registry.md)

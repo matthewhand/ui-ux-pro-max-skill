@@ -1,0 +1,173 @@
+{
+  "goal": "Move the second Atlas into Field notes and return to the filtered library.",
+  "baseline": "Fictional library · flow v1",
+  "source": "synthetic",
+  "desktop": {
+    "before": [
+      "Open Atlas #42",
+      "Open actions",
+      "Choose Move",
+      "Choose Field notes",
+      "Confirm",
+      "Return",
+      "Reapply filter"
+    ],
+    "after": [
+      "Open Atlas #42",
+      "Choose Move",
+      "Choose Field notes",
+      "Confirm",
+      "Return"
+    ]
+  },
+  "mobile": {
+    "before": [
+      "Open Atlas #42",
+      "Open menu",
+      "Choose Manage",
+      "Choose Move",
+      "Choose Field notes",
+      "Confirm",
+      "Back to library",
+      "Open filters",
+      "Reapply filter"
+    ],
+    "after": [
+      "Open Atlas #42",
+      "Open actions",
+      "Choose Move",
+      "Choose Field notes",
+      "Confirm",
+      "Back to library"
+    ]
+  },
+  "frames": [
+    {
+      "screen": "Library",
+      "before": "Atlas and Atlas share a title. The active filter is Essays.",
+      "after": "Essays · Atlas #17 / Atlas #42. Open the second item.",
+      "state": "Keep query, filter, scroll offset and source row #42.",
+      "action": "Open #42"
+    },
+    {
+      "screen": "Item details",
+      "before": "Move sits under Manage. The title alone cannot confirm the selection.",
+      "after": "Atlas #42 · Move to collection. On phones the action lives in a labelled sheet.",
+      "state": "Carry #42 across routes. Back returns focus to #42.",
+      "action": "Move"
+    },
+    {
+      "screen": "Destination",
+      "before": "Field notes selected. Closing the dialog clears the draft.",
+      "after": "Move Atlas #42 to Field notes? Confirm or cancel.",
+      "state": "Bind the draft to #42, destination ID and revision.",
+      "action": "Confirm move"
+    },
+    {
+      "screen": "Move receipt",
+      "before": "Done. No item, destination or undo is shown.",
+      "after": "Atlas #42 moved to Field notes. Undo or return to Essays.",
+      "state": "Announce the outcome once. Show success only after acknowledgement.",
+      "action": "Return to Essays"
+    },
+    {
+      "screen": "Return to library",
+      "before": "All titles appear and focus jumps to the top.",
+      "after": "Essays · Atlas #42 · Field notes. Focus returns to this row.",
+      "state": "Restore filter, anchor and focus even after sorting.",
+      "action": "View collection"
+    }
+  ],
+  "exceptions": {
+    "empty": "No collections yet. Offer creation or Back without dropping #42.",
+    "error": "If saving fails, retain the destination. Check the previous result before retrying once.",
+    "stale": "If #42 changed, refresh its revision and require a new confirmation. Never select #17.",
+    "resume": "On return reload the saved draft for #42, check its revision and resume at Destination.",
+    "cancel": "Back from Destination returns to details. Cancel discards the pending move with no write.",
+    "undo": "Undo restores the original collection once and announces the result. Keep the Essays filter."
+  },
+  "impact": {
+    "users": "Readers organizing saved items and returning to a filtered library.",
+    "boundaries": "Library owns query and scroll. Details identifies an item. Manage opens a destination picker. The move service owns the committed collection.",
+    "options": {
+      "keep": [
+        [
+          2,
+          2,
+          5,
+          5,
+          5,
+          3,
+          5
+        ],
+        "Least change, but the hidden action and filter reset remain."
+      ],
+      "split": [
+        [
+          2,
+          1,
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "A separate organizer adds a second navigation stack and duplicates the selected item."
+      ],
+      "add": [
+        [
+          3,
+          2,
+          3,
+          2,
+          3,
+          3,
+          4
+        ],
+        "A history page helps audit moves but adds a destination without fixing the return."
+      ],
+      "merge": [
+        [
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "Embedding the picker in the list removes detail navigation but crowds narrow rows."
+      ],
+      "remove": [
+        [
+          2,
+          4,
+          4,
+          4,
+          4,
+          2,
+          3
+        ],
+        "Removing confirmation saves a step but increases unintended moves between similar titles."
+      ],
+      "restructure": [
+        [
+          5,
+          5,
+          5,
+          4,
+          5,
+          5,
+          5
+        ],
+        "Expose Move in details and restore the source anchor. Keep one picker and one write owner."
+      ]
+    },
+    "choice": "restructure",
+    "reason": "The problem is missing context and a buried action. Reordering the existing controls addresses both without another route.",
+    "plan": "Keep the library and item URLs. Open one destination picker from details, preserve the item ID and filter, then return to the original row after acknowledgement.",
+    "sequence": "First restore the source anchor. Next reuse the picker as a side panel or phone sheet. Finally verify retry, cancellation and undo against the existing contract.",
+    "rollback": "Revert the presentation change and retain the old routes. No schema or ownership change. Gate any new write contract separately.",
+    "acceptance": "At most five desktop and six phone actions. Zero wrong-item moves, duplicate commits or lost filters in the full matrix. Retain confirmation and keyboard return."
+  }
+}
