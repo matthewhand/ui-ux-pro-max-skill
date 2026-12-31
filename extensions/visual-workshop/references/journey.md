@@ -4,6 +4,9 @@ Start with one user, a goal and a visible completion condition. Record the exact
 commit, starting data and scope. Use the same goal on desktop and phone. A page can
 look correct while Back loses a selection, so follow the task through the return trip.
 
+For [Windows tray and context menus](windows-menu.md), compare mouse and keyboard
+paths instead of desktop and phone. Continue through product impact and the revised plan.
+
 ## 1. Trace the work
 
 Copy [the fictional example](../templates/journey.json) into a private workspace.

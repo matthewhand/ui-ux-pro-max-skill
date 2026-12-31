@@ -50,6 +50,9 @@ from the companion directory. The [journey guide](../../extensions/visual-worksh
 covers evidence, multi-screen storyboards, desktop and mobile paths, recovery, product
 tradeoffs and a revised implementation plan. This mode produces a board and a JSON report.
 
+For desktop apps, use the [Windows menu checklist and fictional review](../../extensions/visual-workshop/references/windows-menu.md)
+to question tray and context-menu commands, focus, capability states and failure recovery.
+
 ## Review a reusable UI
 
 Use the [review criterion](../../extensions/visual-workshop/references/registry.md)

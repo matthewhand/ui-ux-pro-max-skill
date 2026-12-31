@@ -1,0 +1,159 @@
+{
+  "surface": "windows-menu",
+  "source": "synthetic",
+  "baseline": "Fictional Paper Queue v1 · running · tray icon already focused for keyboard input",
+  "goal": "Pause the queue from the tray, verify the result and return to work.",
+  "mouse": {
+    "before": [
+      "Right-click tray icon",
+      "Open Controls submenu",
+      "Click Pause",
+      "Right-click to verify",
+      "Click outside"
+    ],
+    "after": [
+      "Right-click tray icon",
+      "Click Pause queue",
+      "Right-click to verify",
+      "Click outside"
+    ]
+  },
+  "keyboard": {
+    "before": [
+      "Open context menu",
+      "Move to Controls",
+      "Open submenu",
+      "Activate Pause",
+      "Reopen to verify",
+      "Escape"
+    ],
+    "after": [
+      "Open context menu",
+      "Activate Pause queue",
+      "Reopen to verify",
+      "Escape"
+    ]
+  },
+  "frames": [
+    {
+      "screen": "Tray menu",
+      "before": "About and three preferences precede Controls. The active state looks clickable.",
+      "after": "Pause queue first, then Open queue. Show Running as status. Keep one Settings… entry.",
+      "action": "Pause queue",
+      "state": "Bind the command to this queue and its confirmed revision. Frequency is an assumption."
+    },
+    {
+      "screen": "Pending acknowledgement",
+      "before": "The menu offers Resume as soon as the request starts.",
+      "after": "Show Pausing… and disable another pause. Keep Open queue available. A pending request never marks the queue paused.",
+      "action": "Open queue",
+      "state": "Preserve operation identity across close and reopen."
+    },
+    {
+      "screen": "Rejected pause",
+      "before": "The menu still says Resume although the queue is running.",
+      "after": "Show Pause failed · Running. Keep Pause queue available after a confirmed rejection. If the outcome is unknown, offer Refresh state first.",
+      "action": "Pause queue",
+      "state": "No automatic retry. Ignore any late response from an older operation."
+    },
+    {
+      "screen": "Confirmed result and return",
+      "before": "Close could stop the queue, hide the menu or quit the app.",
+      "after": "Show Paused and offer Resume queue. Escape dismisses the menu and restores focus. Stop job and Exit Paper Queue have separate scopes.",
+      "action": "Dismiss menu",
+      "state": "Keep the queue paused on dismissal. Reopening shows the same commands until confirmed state changes."
+    }
+  ],
+  "exceptions": {
+    "empty": "Disable Pause queue with a visible No jobs reason. Keep Open queue available.",
+    "error": "After rejection, restore the last confirmed action. On timeout, disable mutating actions until refreshed.",
+    "stale": "Refresh on reopen. Ignore older acknowledgements. Never redirect an item command to a new selection.",
+    "resume": "When confirmed paused, offer Resume queue once. Restore focus after dismissal.",
+    "cancel": "Escape or outside click closes the menu without stopping the job or exiting.",
+    "undo": "Resume reverses a pause. Stopping a job requires an explicit scope and recovery warning."
+  },
+  "impact": {
+    "users": "People interrupting background work without losing focus. Pause and Open are assumed to be the most frequent actions.",
+    "boundaries": "The queue owns job state. Tray actions affect the queue. A row menu targets one job. The existing settings window owns preferences.",
+    "options": {
+      "keep": [
+        [
+          2,
+          2,
+          4,
+          5,
+          5,
+          2,
+          5
+        ],
+        "Cheap but leaves pause buried and failure ambiguous."
+      ],
+      "split": [
+        [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "A separate tray app would duplicate state."
+      ],
+      "add": [
+        [
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3
+        ],
+        "A second preferences window creates a focus problem."
+      ],
+      "merge": [
+        [
+          2,
+          3,
+          3,
+          3,
+          4,
+          2,
+          3
+        ],
+        "Combining job and queue commands risks stopping the wrong work."
+      ],
+      "remove": [
+        [
+          2,
+          2,
+          5,
+          5,
+          5,
+          3,
+          2
+        ],
+        "Removing the tray loses the common shortcut."
+      ],
+      "restructure": [
+        [
+          5,
+          5,
+          5,
+          4,
+          5,
+          4,
+          5
+        ],
+        "Lift Pause into the top group and derive actions from the confirmed state."
+      ]
+    },
+    "choice": "restructure",
+    "reason": "A shorter native menu preserves the existing app, queue owner and shortcuts.",
+    "plan": "Keep a single tray menu, scoped job context menus and one settings window. Make pause acknowledgement explicit.",
+    "sequence": "Map capabilities and outcomes first. Then reorder commands and verify dismissal, focus and recovery.",
+    "rollback": "Restore the original command grouping. Leave data, job execution and settings ownership unchanged.",
+    "acceptance": "At most four deliberate actions on either proposed path. Zero duplicate writes, focus traps or stale checkmarks. Reopen after a failure three times with identical state."
+  }
+}

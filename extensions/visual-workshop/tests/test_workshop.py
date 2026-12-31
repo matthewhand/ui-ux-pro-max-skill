@@ -81,6 +81,37 @@ class Workshop(unittest.TestCase):
         self.assertEqual(len(report["impact"]["options"]), 6)
         self.assertEqual(len(report["score_order"]), 7)
 
+    def test_windows_menu_review_is_opt_in_and_reproducible(self):
+        src = TEMPLATES / "windows-menu.json"
+        files = self.invoke("--journey", source=src)
+        self.assertEqual(files, self.invoke("--journey", source=src, name="again"))
+        report = json.loads(files["report.json"])
+        self.assertEqual(report["declared_actions"],
+                         {"mouse": {"before": 5, "after": 4}, "keyboard": {"before": 6, "after": 4}})
+        self.assertEqual(report["impact"]["choice"], "restructure")
+        board = files["board.html"].decode()
+        Images().feed(board)
+        self.assertIn("Windows menu", board)
+        self.assertEqual(board.count("Synthetic before"), 4)
+        self.assertEqual(board.count("<b>Conceptual after</b>"), 4)
+        checks = report["acceptance"]
+        self.assertTrue({"Priority", "Scope", "Status", "Dismissal", "Settings", "Mouse / keyboard",
+                         "Scaling", "Recovery", "Error / retry", "Stale"} <= set(checks))
+        self.assertTrue({"Touch", "Reflow"}.isdisjoint(checks))
+        for item in checks.values():
+            self.assertIn(item["target"], board)
+            self.assertEqual(item["result"], "unverified")
+
+    def test_windows_menu_requires_both_input_paths(self):
+        self.data = json.loads((TEMPLATES / "windows-menu.json").read_bytes())
+        self.data["mobile"] = self.data.pop("keyboard")
+        self.invoke("--journey", success=False)
+        self.data["keyboard"] = self.data.pop("mobile")
+        self.data["surface"] = "unknown"
+        self.invoke("--journey", success=False)
+        self.data.pop("surface")
+        self.invoke("--journey", success=False)
+
     def test_journey_partial_evidence_and_escaping(self):
         self.data = json.loads((TEMPLATES / "journey.json").read_bytes())
         image = self.base / "local.png"

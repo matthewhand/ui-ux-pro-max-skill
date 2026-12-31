@@ -311,9 +311,30 @@ JOURNEY_CHECKS = {
 }
 
 
+MENU_CHECKS = {
+    "Priority": "Rank by use. Put frequent safe actions first with concise verbs. No redundant or orphan separators.",
+    "Scope": "Separate app and selection commands. Preserve the invoked ID through refresh or disable the action.",
+    "Status": "Separate status from commands. Checks reflect confirmed toggles. Explain every disabled capability.",
+    "Dismissal": "Escape and outside click only dismiss. Stop names the job. Exit names the app and effect on work.",
+    "Settings": "Keep one settings entry. Three invocations focus the same window. No duplicate preference panels.",
+    "Mouse / keyboard": "Compare right-click and keyboard invocation. Test arrows, Enter, Escape, accessible names and focus return.",
+    "Scaling": "Check zoom, enlarged text, high contrast and screen edges at 100%, 150% and 200%. Zero clipped actions.",
+    "Recovery": "Block repeats pending acknowledgement. Refresh unknown outcomes. Reopen three times after rejection with identical state.",
+}
+
+
 def journey(args):
     data = read_object(args.brief)
-    require(set(data) == {"goal", "baseline", "source", "desktop", "mobile", "frames", "exceptions", "impact"}
+    surface = data.pop("surface", "general")
+    require(surface in ("general", "windows-menu"), "unknown journey surface")
+    menu = surface == "windows-menu"
+    paths = ("mouse", "keyboard") if menu else ("desktop", "mobile")
+    targets = JOURNEY_CHECKS.copy()
+    if menu:
+        for key in ("Touch", "Reflow", "Keyboard", "Identity"):
+            del targets[key]
+        targets.update(MENU_CHECKS)
+    require(set(data) == {"goal", "baseline", "source", *paths, "frames", "exceptions", "impact"}
             and data["source"] in ("synthetic", "review"), "check journey fields or source")
 
     def clean(value):
@@ -332,7 +353,7 @@ def journey(args):
 
     routes, panels, exceptions, checks = [], [], [], []
     counts = {}
-    for device in ("desktop", "mobile"):
+    for device in paths:
         route = data[device]
         require(isinstance(route, dict) and set(route) == {"before", "after"}, "supply both paths")
         counts[device] = {}
@@ -364,7 +385,7 @@ def journey(args):
             "cover empty, error, stale, resume, cancel and undo")
     for state in states:
         exceptions.append(f'<div><b>{state.title()}</b><p>{clean(data["exceptions"][state])}</p></div>')
-    for name, threshold in JOURNEY_CHECKS.items():
+    for name, threshold in targets.items():
         checks.append(f'<li><strong>{name}</strong><span>{threshold}</span><em>Unverified</em></li>')
     impact = data["impact"]
     choices = ("keep", "split", "add", "merge", "remove", "restructure")
@@ -385,7 +406,8 @@ def journey(args):
                        f'<div class="scores">{ratings}</div></div>')
     template = Template((ROOT / "assets/journey.html").read_text("utf-8"))
     board_html = template.substitute(goal=clean(data["goal"]), baseline=clean(data["baseline"]),
-                                     source=data["source"].title(), routes="".join(routes),
+                                     source=data["source"].title() + (" Windows menu" if menu else ""),
+                                     medium="input path" if menu else "device", routes="".join(routes),
                                      panels="".join(panels), exceptions="".join(exceptions),
                                      checks="".join(checks), options="".join(options),
                                      choice=impact["choice"].title(), **{k: clean(impact[k]) for k in narrative})
@@ -393,7 +415,7 @@ def journey(args):
         "format": 1, "baseline": data["baseline"], "source": data["source"],
         "goal": data["goal"], "supplied_before_frames": sorted(captures),
         "impact": impact, "score_order": dimensions, "declared_actions": counts, "after": "conceptual",
-        "acceptance": {k: {"target": v, "result": "unverified"} for k, v in JOURNEY_CHECKS.items()},
+        "acceptance": {k: {"target": v, "result": "unverified"} for k, v in targets.items()},
         "sha256": {"board.html": sha256(board_html.encode()).hexdigest()}}
 
 
