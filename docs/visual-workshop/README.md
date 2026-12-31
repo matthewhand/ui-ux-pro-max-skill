@@ -43,6 +43,13 @@ larger screens, no horizontal scrolling and no network requests. Read the live
 text in each export and verify colors and crop at final size. Compare supplied PNGs
 only with permission. Generated baselines are fictional.
 
+## Review a reusable UI
+
+Use the [review criterion](../../extensions/visual-workshop/references/registry.md)
+with an application or a screenshot comparison. The offline interactive example
+at `references/registry.html` uses synthetic data only. Generated boards remain script-free.
+The optional browser test is separate from the standard-library CLI tests.
+
 ## Agent setup
 
 For explicit use, point the agent at the reviewed companion directory and have it

@@ -71,6 +71,7 @@ class Workshop(unittest.TestCase):
             self.assertEqual(len(files), 10)
             self.assertEqual(report["comparison"], "generated baseline")
             self.assertEqual(len(report["layouts"]), 3)
+            self.assertNotIn(b"Reusable interface check", files["board.html"])
             parser = Images()
             parser.feed(files["board.html"].decode())
             self.assertEqual(len(parser.images), 9)
@@ -135,6 +136,7 @@ class Workshop(unittest.TestCase):
         files = self.invoke("--compare", path, path, "Old view", "New view")
         parser = Images()
         parser.feed(files["board.html"].decode())
+        self.assertIn(b"Reusable interface check", files["board.html"])
         photos = [i for i in parser.images if i["src"].startswith("data:image/png;")]
         self.assertEqual([i["alt"] for i in photos], ["Old view", "New view"])
         for img in photos:

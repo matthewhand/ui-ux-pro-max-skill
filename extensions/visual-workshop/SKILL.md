@@ -1,12 +1,13 @@
 ---
 name: visual-workshop
-description: Build original editable SVG logo and banner concepts, campaign artwork, and a responsive design-review board from an approved brief. Compare supplied local PNGs or generate a labeled baseline. Use for visual proofs and review, without external image calls.
+description: Build original editable SVG logo and banner concepts, campaign artwork, and a responsive design-review board from an approved brief. Compare supplied local PNGs or generate a labeled baseline. Review reusable resource lists across configurations, viewport sizes and capability states. No external image calls.
 ---
 
 # Visual Workshop
 
 Work relative to this directory. Use Python 3.10+ with the standard library.
-Choose [banner](templates/banner.json), [logo](templates/logo.json) or
+For UI reviews, apply [the reusable interface criterion](references/registry.md).
+A review alone needs no campaign brief. For artwork, choose [banner](templates/banner.json), [logo](templates/logo.json) or
 [campaign](templates/campaign.json) as a starting point. Each produces a complete kit.
 Read [the brief and output guide](references/brief.md) for field constraints and review steps.
 

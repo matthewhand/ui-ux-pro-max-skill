@@ -250,7 +250,16 @@ def board(b, ratios, files, pair):
     fields = {k: escape(v) for k, v in b.items()}
     for name, body in files.items():
         fields[name + "_uri"] = image_uri("svg+xml", body.encode())
+    fields["registry_review"] = ""
     if pair:
+        fields["registry_review"] = (
+            '<section><h2>Reusable interface check</h2>'
+            '<p>Which defaults work across installations? Keep instance names, counts, order '
+            'and capabilities in configuration. Test empty, one and many resources at phone '
+            'and desktop widths. Add, remove and reorder duplicate or long names by stable ID. '
+            'Check keyboard focus and visible, accessible reasons for unavailable controls. '
+            'Record any behavior the screenshots cannot establish as unverified.</p></section>'
+        )
         before, after, old, new = pair
         require(all(v.strip() and v.isprintable() and len(v) <= 240 for v in (old, new)),
                 "describe each screenshot in 1 to 240 printable characters")
