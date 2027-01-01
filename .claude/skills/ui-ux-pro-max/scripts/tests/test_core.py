@@ -256,6 +256,21 @@ class TestSearchDomains(unittest.TestCase):
 
 
 class TestDomainDetection(unittest.TestCase):
+    def test_review_intents(self):
+        for query, issue in (
+            ("stale data retry focus", "Error Recovery"),
+            ("keyboard focus retry", "Error Recovery"),
+            ("pagination partial results", "No Results"),
+            ("fixed navigation obscures focus", "Sticky Navigation"),
+            ("replay source agreement", "Replay Source Agreement"),
+            ("hybrid tablet touch", "Hybrid Input and Touch Targets"),
+            ("font loading layout shift", "Font Loading"),
+        ):
+            with self.subTest(query=query):
+                for domain in (None, "ux") if query != "font loading layout shift" else ("ux",):
+                    result = search(query, domain=domain, max_results=1)
+                    self.assertEqual([row["Issue"] for row in result["results"]], [issue])
+
     def test_hybrid_input_queries(self):
         for query in ("any-hover", "any-pointer", "any-hover any-pointer", "hybrid tablet touch"):
             with self.subTest(query=query):

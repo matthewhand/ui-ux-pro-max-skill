@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { readFile, mkdir, writeFile, cp, access, readdir, lstat, realpath, rm } from 'node:fs/promises';
-import { join, dirname, resolve } from 'node:path';
+import { basename, join, dirname, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
@@ -198,7 +198,7 @@ export async function renderSkillFile(config: PlatformConfig, isGlobal = false):
   // Load quick reference if needed
   let quickReferenceContent = '';
   if (config.sections.quickReference) {
-    quickReferenceContent = await loadTemplate('base/quick-reference.md');
+    quickReferenceContent = await loadTemplate('base/quick-index.md');
   }
 
   // scriptPath is relative to the platform root. Generated commands run from
@@ -207,6 +207,9 @@ export async function renderSkillFile(config: PlatformConfig, isGlobal = false):
   const rootedScriptPath = `${platformRoot(config, isGlobal)}/${config.scriptPath}`
     .replace(/\/{2,}/g, '/');
   const commandScriptPath = isGlobal ? `~/${rootedScriptPath}` : rootedScriptPath;
+
+  const { dataPath, skillPath } = config.folderStructure;
+  const referencePath = [platformRoot(config, isGlobal), dataPath ?? skillPath, 'references'].join('/');
 
   // Build the final content
   const frontmatter = renderFrontmatter(config.frontmatter);
@@ -218,6 +221,7 @@ export async function renderSkillFile(config: PlatformConfig, isGlobal = false):
   content = content
     .replace(/\{\{TITLE\}\}/g, config.title)
     .replace(/\{\{DESCRIPTION\}\}/g, config.description)
+    .replace(/\{\{REFERENCE_PATH\}\}/g, isGlobal ? `~/${referencePath}` : referencePath)
     .replace(/\{\{SCRIPT_PATH\}\}/g, commandScriptPath)
     .replace(/\{\{SKILL_OR_WORKFLOW\}\}/g, config.skillOrWorkflow)
     .replace(/\{\{QUICK_REFERENCE\}\}/g, quickRefWithNewline);
@@ -446,6 +450,24 @@ export async function findInstalledPlatforms(targetDir: string, isGlobal = false
   return [...installed.values()];
 }
 
+async function planReviewGuides(dataDir: string, force: boolean) {
+  const references = join(dataDir, 'references');
+  const guides = ['quick-reference.md', 'pro-rules.md'];
+  const actions = [];
+  // Keep user-authored files intact on initial install and refuse redirected writes.
+  for (const path of [references, ...guides.map(name => join(references, name))]) {
+    const stat = await lstat(path).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+      return undefined;
+    });
+    if (stat && (path === references ? !stat.isDirectory() : !stat.isFile())) {
+      throw new Error(`Cannot install review references over ${path}`);
+    }
+    if (path !== references) actions.push({ path, write: !stat || force });
+  }
+  return actions;
+}
+
 /**
  * Generate platform files for a specific AI type
  * All platforms use self-contained installation with data and scripts
@@ -478,7 +500,13 @@ export async function generatePlatformFiles(
   }
 
   await mkdir(dataDir, { recursive: true });
+  const guides = await planReviewGuides(dataDir, force);
   await copyDataAndScripts(dataDir);
+  await mkdir(join(dataDir, 'references'), { recursive: true });
+  for (const { path, write } of guides) {
+    if (!write) continue;
+    await writeFile(path, await loadTemplate('base/' + basename(path)), { flag: force ? 'w' : 'wx' });
+  }
 
   // Install the sibling sub-skills (banner-design, brand, design, ...) next to
   // the orchestrator so all 7 skills are delivered.
@@ -524,6 +552,9 @@ export async function planPlatformInstallActions(
   }
   actions.push(`Would write: ${skillFilePath}`);
   actions.push(`Would copy data + scripts: ${dataDir}`);
+  for (const { path, write } of await planReviewGuides(dataDir, force)) {
+    actions.push(`Would ${write ? 'write' : 'preserve'} review reference: ${path}`);
+  }
 
   const subSkills: string[] = [];
   for await (const name of subSkillsToCopy(skillsParentDir, force)) {

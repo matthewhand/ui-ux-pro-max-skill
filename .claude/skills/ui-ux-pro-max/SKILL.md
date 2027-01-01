@@ -20,7 +20,7 @@ Skip it for pure backend logic, API/database design, non-visual performance work
 | Priority | Category | Impact | Domain | Key Checks (Must Have) | Anti-Patterns (Avoid) |
 |----------|----------|--------|--------|------------------------|------------------------|
 | 1 | Accessibility | CRITICAL | `ux` | Contrast 4.5:1, Alt text, Keyboard nav, Aria-labels | Removing focus rings, Icon-only buttons without labels |
-| 2 | Touch & Interaction | CRITICAL | `ux` | Min size 44×44px, 8px+ spacing, Loading feedback | Reliance on hover only, Instant state changes (0ms) |
+| 2 | Touch & Interaction | CRITICAL | `ux` | Touch-friendly targets, 8px+ spacing, Loading feedback | Reliance on hover only, Missing press feedback |
 | 3 | Performance | HIGH | `ux` | WebP/AVIF, Lazy loading, Reserve space (CLS &lt; 0.1) | Layout thrashing, Cumulative Layout Shift |
 | 4 | Style Selection | HIGH | `style`, `product` | Match product type, Consistency, SVG icons (no emoji) | Mixing flat & skeuomorphic randomly, Emoji as icons |
 | 5 | Layout & Responsive | HIGH | `ux` | Mobile-first breakpoints, Viewport meta, No horizontal scroll | Horizontal scroll, Fixed px container widths, Disable zoom |
@@ -29,8 +29,6 @@ Skip it for pure backend logic, API/database design, non-visual performance work
 | 8 | Forms & Feedback | MEDIUM | `ux` | Visible labels, Error near field, Helper text, Progressive disclosure | Placeholder-only label, Errors only at top, Overwhelm upfront |
 | 9 | Navigation Patterns | HIGH | `ux` | Predictable back, Bottom nav ≤5, Deep linking | Overloaded nav, Broken back behavior, No deep links |
 | 10 | Charts & Data | LOW | `chart` | Legends, Tooltips, Accessible colors | Relying on color alone to convey meaning |
-
-For the full rule list per category (all 141 UX guidelines with rationale), read `references/quick-reference.md`. For app-specific polish rules (icons, touch feedback, dark mode contrast, safe areas) and the canonical pre-delivery checklist, read `references/pro-rules.md`.
 
 ---
 
@@ -241,6 +239,22 @@ Then synthesize the design system + detailed searches and implement.
 | Layout breaks on small screens | `references/quick-reference.md` §5: `mobile-first` + `breakpoint-consistency` |
 | Performance / jank | `references/quick-reference.md` §3: `virtualize-lists` + `main-thread-budget` + `debounce-throttle` |
 
-## Before Delivering App UI
+## Review the working interface
 
-Read `references/pro-rules.md` and run through its canonical Pre-Delivery Checklist (icon/visual-element discipline, interaction feedback, light/dark contrast, safe-area layout, and accessibility — scoped to native/mobile app UI such as iOS, Android, React Native, and Flutter). Also read `references/quick-reference.md` directly for the §1–§3 (CRITICAL + HIGH) final pass, or for full stack-agnostic rules on web and desktop UI.
+Start with the smallest relevant check. Use the numbered rules in `references/quick-reference.md`
+when a search needs more context. For native mobile delivery use `references/pro-rules.md`.
+For web and desktop, check keyboard access, focus visibility, reflow and contrast on the actual surface.
+
+If Visual Workshop is available, open the matching guide under its `references/` directory.
+It is optional and distributed separately in this fork. Otherwise run the check directly.
+
+| Symptom | UX search | Workshop guide and check |
+| --- | --- | --- |
+| Controls depend on hover | `any-hover any-pointer` | `input.md` — switch between touch, mouse and keyboard at the same width. |
+| Conflicting records | `replay source agreement` | `comparison.md` — change one source ID and check for a warning. |
+| A retry loses context | `stale data retry focus` | `comparison.md` — fail twice and check source identity, freshness and focus. |
+| Missing items | `pagination partial results` | `registry.md` — check identity after reorder. Also query beyond the loaded page. |
+| Hidden action | `fixed navigation obscures focus` | `journey.md` — follow the action through return at doubled text size. |
+
+Report the build, fixture, input and observed result. Separate concepts, examples and actual captures.
+Mark untested behavior unverified.
