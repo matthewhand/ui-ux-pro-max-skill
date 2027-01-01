@@ -1,6 +1,6 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { loadAllPlatformConfigs, renderSkillFile } from '../../src/utils/template.js';
+import { generatePlatformFiles, loadAllPlatformConfigs, planPlatformInstallActions, renderSkillFile } from '../../src/utils/template.js';
 
 const DESCRIPTION =
   'UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility, interaction, responsive layout, typography, color, charts, and stack-specific UI implementation. Searchable local data: 80 searchable styles (51 active), 194 product palettes and reasoning profiles, 74 font pairings, 141 UX guidelines, 105 icons, 20 GSAP presets, 25 chart types, and 23 stacks.';
@@ -82,4 +82,19 @@ test('all detailed rules and native checks ship with matching plugin copies', as
       expect(new Set([...bundled.matchAll(/^- `([^`]+)`/gm)].map(match => match[1])).size).toBeGreaterThanOrEqual(241);
     }
   }
+});
+
+test('preview and install recover partial reference copies without replacing custom rules', async ({}, info) => {
+  const root = info.outputPath('partial');
+  const dir = info.outputPath('partial', '.agents', 'skills', 'ui-ux-pro-max', 'references');
+  await mkdir(dir, { recursive: true });
+  const custom = dir + '/quick-reference.md';
+  await writeFile(custom, 'custom rule');
+  const preview = await planPlatformInstallActions(root, 'codex');
+  expect(preview.some(s => s.includes('preserve review reference') && s.endsWith('quick-reference.md'))).toBe(true);
+  expect(preview.some(s => s.includes('write review reference') && s.endsWith('pro-rules.md'))).toBe(true);
+  await generatePlatformFiles(root, 'codex');
+  expect(await readFile(custom, 'utf8')).toBe('custom rule');
+  expect(await readFile(dir + '/pro-rules.md', 'utf8')).toContain('Pre-Delivery');
+  expect(await generatePlatformFiles(root, 'codex')).toEqual([]);
 });

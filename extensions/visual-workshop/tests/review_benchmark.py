@@ -23,27 +23,36 @@ DEFECTS = [
 ]
 
 
+def probe(browser, fixture=None):
+    existing = set(browser.contexts)
+    try:
+        exercise(browser, 320, 568, fixture=fixture)
+    finally:
+        for context in set(browser.contexts) - existing:
+            context.close()
+
+
 def benchmark(browser):
     original = Path(__file__).resolve().parents[1] / "references/comparison.html"
     source = original.read_text(encoding="utf-8")
-    exercise(browser, 320, 568)
+    try:
+        probe(browser)
+    except AssertionError as error:
+        raise AssertionError("Clean baseline failed before injecting defects") from error
     with TemporaryDirectory() as folder:
         copy = Path(folder) / "comparison.html"
-        for label, old, new, diagnostic in DEFECTS:
+        for label, old, replacement, diagnostic in DEFECTS:
             if source.count(old) != 1:
                 raise ValueError(f"Update the {label} fixture for the current example")
-            copy.write_text(source.replace(old, new), encoding="utf-8")
+            copy.write_text(source.replace(old, replacement), encoding="utf-8")
             try:
-                exercise(browser, 320, 568, fixture=copy)
+                probe(browser, copy)
             except AssertionError as error:
                 if diagnostic not in str(error):
                     raise
                 print(f"Detected {label}")
             else:
                 raise AssertionError(f"Missed {label}")
-            finally:
-                for context in browser.contexts:
-                    context.close()
 
 
 if __name__ == "__main__":
