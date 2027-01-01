@@ -87,7 +87,8 @@
 
 - `touch-target-size` - Min 44×44pt (Apple) / 48×48dp (Material); extend hit area beyond visual bounds if needed
 - `touch-spacing` - Minimum 8px/8dp gap between touch targets (Apple HIG, MD)
-- `hover-vs-tap` - Use click/tap for primary interactions; don't rely on hover alone
+- `hover-vs-tap` - Keep menus, help and secondary actions operable by tap, click and keyboard with `:focus-visible`. Return focus on Escape.
+- `hybrid-input` - Fit phone, tablet and desktop layouts to viewport or container width. Use `hover` and `pointer` for primary pointer capabilities. Limit `(any-hover: hover)` to optional feedback. Keep 44×44 CSS px targets with `(any-pointer: coarse)` even when a mouse is available.
 - `loading-buttons` - Disable button during async operations; show spinner or progress
 - `error-feedback` - Clear error messages near problem
 - `cursor-pointer` - Add cursor-pointer to clickable elements (Web)
@@ -290,7 +291,7 @@
 - `data-table` - Provide table alternative for accessibility; charts alone are not screen-reader friendly (WCAG)
 - `pattern-texture` - Supplement color with patterns, textures, or shapes so data is distinguishable without color (WCAG, MD)
 - `legend-visible` - Always show legend; position near the chart, not detached below a scroll fold (MD)
-- `tooltip-on-interact` - Provide tooltips/data labels on hover (Web) or tap (mobile) showing exact values (HIG, MD)
+- `tooltip-on-interact` - Expose exact values on tap, click and keyboard focus. Hover can supplement these paths.
 - `axis-labels` - Label axes with units and readable scale; avoid truncated or rotated labels on mobile
 - `responsive-chart` - Charts must reflow or simplify on small screens (e.g. horizontal bar instead of vertical, fewer ticks)
 - `empty-data-state` - Show meaningful empty state when no data exists ("No data yet" + guidance), not a blank chart (MD)

@@ -330,6 +330,7 @@ python3 {{SCRIPT_PATH}} "fintech crypto" --design-system --tokens css
 | Animations feel unnatural | {{#QR}}Quick Reference §7: `spring-physics` + `easing` + `exit-faster-than-enter`{{/QR}}{{#NOQR}}`"spring-physics easing" --domain ux`{{/NOQR}} |
 | Form UX is poor | {{#QR}}Quick Reference §8: `inline-validation` + `error-clarity` + `focus-management`{{/QR}}{{#NOQR}}`"inline-validation error-clarity" --domain ux`{{/NOQR}} |
 | Navigation feels confusing | {{#QR}}Quick Reference §9: `nav-hierarchy` + `bottom-nav-limit` + `back-behavior`{{/QR}}{{#NOQR}}`"nav-hierarchy back-behavior" --domain ux`{{/NOQR}} |
+| Actions disappear on touch or hybrid devices | `"any-hover any-pointer" --domain ux` · Check tap, click and keyboard at the same width |
 | Layout breaks on small screens | {{#QR}}Quick Reference §5: `mobile-first` + `breakpoint-consistency`{{/QR}}{{#NOQR}}`"mobile-first breakpoint-consistency" --domain ux`{{/NOQR}} |
 | Performance / jank | {{#QR}}Quick Reference §3: `virtualize-lists` + `main-thread-budget` + `debounce-throttle`{{/QR}}{{#NOQR}}`"virtualize-lists debounce-throttle" --domain ux`{{/NOQR}} |
 

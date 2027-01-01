@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Trail guide · Visual Workshop input example</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#f4f3eb; color:#113c35; font:1rem/1.5 system-ui,sans-serif }
+main { max-width:52rem; margin:auto; padding:clamp(1rem,5vw,4rem); overflow-wrap:anywhere }
+small { font:bold .78rem monospace; letter-spacing:.09em }
+article { margin:1rem 0; border:1px solid #b3c3b8; border-radius:1rem; background:white }
+svg { display:block; width:100%; height:8rem; border-radius:1rem 1rem 0 0 }
+section { padding:clamp(1rem,4vw,2rem) }
+h1 { margin:0; font:normal clamp(2rem,5vw,3rem)/1.1 Georgia,serif }
+p { margin:.75rem 0 }
+.actions { display:flex; flex-wrap:wrap; gap:.5rem }
+button { font:inherit; font-weight:600; color:inherit; background:white; cursor:pointer;
+  border:1px solid #53746a; border-radius:.6rem; min-width:44px; min-height:44px; padding:.4rem .85rem }
+#save { background:#124b40; color:white }
+#save[aria-pressed=true] { background:#e0f5d2; color:#15382c }
+#save[aria-pressed=true]::before { content:"✓ " }
+:focus-visible { outline:3px solid #294ae1; outline-offset:2px }
+[popover] { max-width:min(19rem,90vw); padding:1rem; border:2px solid #125647;
+  border-radius:.75rem; overflow-wrap:anywhere; color:inherit; box-shadow:0 .5rem 2rem #03271f33 }
+[popover] p { margin:0 0 .75rem }
+@media (min-width:42rem) {
+  article { display:grid; grid-template-columns:1fr 2fr }
+  svg { height:100%; border-radius:1rem 0 0 1rem }
+}
+@media (any-hover: hover) {
+  button:hover { box-shadow:0 0 0 2px #568579 }
+}
+@media (any-pointer: coarse) {
+  button { min-width:48px; min-height:48px }
+}
+</style>
+<main>
+  <small>VISUAL WORKSHOP / INPUT EXAMPLE</small>
+  <article>
+    <svg viewBox="0 0 240 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path fill="#c7e2d7" d="M0 0h240v200H0z"/>
+      <circle fill="#ffbb69" cx="154" cy="77" r="32"/>
+      <path fill="#699b83" d="M0 95 64 46 166 157 240 68V200H0Z"/>
+      <path fill="#326c5d" d="M0 165 132 94 240 144V200H0Z"/>
+      <path fill="#134c43" d="M0 108 158 168 240 113V200H0Z"/>
+      <path stroke="#ffe6ae" stroke-width="5" fill="none" d="M118 210C230 138 20 162 132 104"/>
+    </svg>
+    <section>
+      <h1>Cedar Ridge</h1>
+      <p id="route" aria-live="polite">Loop · 6 km · Moderate</p>
+      <div class="actions">
+        <button id="save" aria-pressed="false" aria-label="Save trail">Save</button>
+        <button popovertarget="options">More</button>
+        <button popovertarget="help" aria-label="About trail ratings">?</button>
+      </div>
+      <div id="options" popover>
+        <p>Choose a route</p>
+        <button autofocus id="switch">Use shorter loop</button>
+      </div>
+      <div id="help" popover>
+        <p>Moderate trails include uneven ground and some steep sections.</p>
+        <button autofocus popovertarget="help" popovertargetaction="hide">Close</button>
+      </div>
+      <p role="status">Trail not saved.</p>
+    </section>
+  </article>
+  <p>Try saving a trail, changing its route and opening the rating help.
+    Resize the window, then try the keyboard. Reload to reset this example.</p>
+  <noscript>Enable JavaScript for the sample actions.</noscript>
+</main>
+<script>
+const save = document.querySelector('#save');
+const change = document.querySelector('#switch');
+const route = document.querySelector('#route');
+const feedback = document.querySelector('[role=status]');
+let shortLoop = false;
+save.onclick = () => {
+  save.ariaPressed = String(save.ariaPressed !== 'true');
+  feedback.textContent = save.ariaPressed === 'true' ? 'Trail saved.' : 'Trail not saved.';
+};
+change.onclick = () => {
+  shortLoop = !shortLoop;
+  route.textContent = shortLoop ? 'Short loop · 3 km · Moderate' : 'Loop · 6 km · Moderate';
+  change.textContent = shortLoop ? 'Use full loop' : 'Use shorter loop';
+  document.querySelector('#options').hidePopover();
+};
+</script>
+</html>
