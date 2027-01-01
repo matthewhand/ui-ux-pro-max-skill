@@ -1,6 +1,6 @@
 # Quick Reference — Full Rule Set (all 10 categories)
 
-Load this file when doing a UI review/audit pass, or when you need the full checklist for a category beyond the priority table in SKILL.md. Each rule is also present verbatim in `data/ux-guidelines.csv` / `data/app-interface.csv` and is reachable via `--domain ux` / `--domain web` search — this file is a static index for quick scanning without a search round-trip.
+Read the section for the current task. Search the UX catalog for worked examples.
 
 ## Contents
 
@@ -83,7 +83,7 @@ Load this file when doing a UI review/audit pass, or when you need the full chec
 - `main-thread-budget` - Keep per-frame work under ~16ms for 60fps; move heavy tasks off main thread (HIG, MD)
 - `progressive-loading` - Use skeleton screens / shimmer instead of long blocking spinners for >1s operations (Apple HIG)
 - `input-latency` - Keep input latency under ~100ms for taps/scrolls (Material responsiveness standard)
-- `tap-feedback-speed` - Provide visual feedback within 100ms of tap (Apple HIG)
+- `tap-feedback-speed` - Show pressed feedback immediately, independently of animation duration
 - `debounce-throttle` - Use debounce/throttle for high-frequency events (scroll, resize, input)
 - `offline-support` - Provide offline state messaging and basic fallback (PWA / mobile)
 - `network-fallback` - Offer degraded modes for slow networks (lower-res images, fewer animations)
@@ -153,7 +153,7 @@ Load this file when doing a UI review/audit pass, or when you need the full chec
 - `excessive-motion` - Animate 1-2 key elements per view max
 - `easing` - Use deceleration when arriving, acceleration when leaving, and linear motion for genuinely constant-rate progress or rotation
 - `motion-meaning` - Every animation must express a cause-effect relationship, not just be decorative (Apple HIG)
-- `state-transition` - State changes (hover / active / expanded / collapsed / modal) should animate smoothly, not snap
+- `state-transition` - Keep state feedback immediate. Use transitions only when helpful and respect reduced motion.
 - `continuity` - Page/screen transitions should maintain spatial continuity (shared element, directional slide) (Apple HIG)
 - `parallax-subtle` - Use parallax sparingly; must respect reduced-motion and not cause disorientation (Apple HIG)
 - `spring-physics` - Prefer spring/physics-based curves over linear or cubic-bezier for natural feel (Apple HIG fluid animations)

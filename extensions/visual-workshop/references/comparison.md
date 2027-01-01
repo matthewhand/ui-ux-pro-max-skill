@@ -28,6 +28,11 @@ Expect five passing sizes, including 740×320 landscape and a 320×568 check wit
 doubled root text size. If automation is unavailable, use the steps above and
 record what remains unverified. These tests cover the example only.
 
+To check the test itself, run `python3 tests/review_benchmark.py` from the same
+directory. It verifies a clean baseline, then injects five defects into temporary
+copies. Expect detection of wrong identity, stale evidence, lost focus, lost
+selection and an obstructed control. The original example stays unchanged.
+
 ## Repeat on the actual product
 
 Use approved fixtures. Record the build, source IDs, viewport, expected result and

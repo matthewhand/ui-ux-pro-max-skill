@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { loadAllPlatformConfigs, renderSkillFile } from '../../src/utils/template.js';
 
@@ -50,34 +51,35 @@ test('rendered examples encode mode, retry, and persistence boundaries', async (
   expect(content).toContain('Read an existing `MASTER.md` before deciding whether `--force` is justified');
 });
 
-test('quick-reference copy matches whether the section is inlined', async () => {
-  const configs = await loadAllPlatformConfigs();
-  const danglingTag = /\{\{#(NO)?QR\}\}|\{\{\/(NO)?QR\}\}/;
+test('guides route to on-demand rules without inlining the catalog', async () => {
+  for (const [platform, config] of await loadAllPlatformConfigs()) {
+    for (const global of [false, true]) {
+      const content = await renderSkillFile(config, global);
+      expect(content, platform).not.toMatch(/\{\{(?:[#/](?:NO)?QR|REFERENCE_PATH)\}\}/);
+      expect(content, platform).not.toContain('`ime-composition-enter`');
+      expect(content, platform).toContain('references/quick-reference.md');
+      expect(content, platform).toContain('references/pro-rules.md');
+      expect(content, platform).toContain('replay source agreement');
+      expect(content.trim().split(/\s+/).length, platform).toBeLessThan(3800);
+      if (config.sections.quickReference) {
+        expect(content, platform).toContain('## Quick Reference');
+        expect(content, platform).toContain('Quick Reference §6:');
+      } else {
+        expect(content, platform).not.toContain('Quick Reference §');
+        expect(content, platform).toContain('`"color-dark-mode color-accessible-pairs" --domain ux`');
+      }
+    }
+  }
+});
 
-  for (const [platform, config] of configs) {
-    const content = await renderSkillFile(config);
-    expect(content, platform).not.toMatch(danglingTag);
-
-    if (config.sections.quickReference) {
-      expect(content, platform).toContain('## Quick Reference');
-      expect(content, platform).toContain('`ime-composition-enter`');
-      expect(content, platform).toContain('rely on the Quick Reference sections above');
-      expect(content, platform).toContain('Quick Reference checklist above');
-      expect(content, platform).toContain('Quick Reference → relevant section');
-      expect(content, platform).toContain('Quick Reference §6:');
-      expect(content, platform).toContain('apply the relevant Quick Reference sections and focused searches');
-      expect(content, platform).toContain('Run through Quick Reference **§1–§3**');
-      expect(content, platform).not.toContain('use the Search Reference, Common Rules, and Pre-Delivery Checklist in this skill');
-    } else {
-      expect(content, platform).not.toContain('## Quick Reference');
-      expect(content, platform).not.toContain('Quick Reference sections above');
-      expect(content, platform).not.toContain('Quick Reference checklist above');
-      expect(content, platform).not.toContain('Quick Reference →');
-      expect(content, platform).not.toContain('Quick Reference §');
-      expect(content, platform).toContain('use the Search Reference, Common Rules, and Pre-Delivery Checklist in this skill');
-      expect(content, platform).toContain('Step 3 (`ux` domain) + Common Rules');
-      expect(content, platform).toContain('`"color-dark-mode color-accessible-pairs" --domain ux`');
-      expect(content, platform).toContain('apply focused domain searches and the Common Rules below');
+test('all detailed rules and native checks ship with matching plugin copies', async () => {
+  for (const file of ['quick-reference.md', 'pro-rules.md']) {
+    const bundled = await readFile(new URL('../../assets/templates/base/' + file, import.meta.url), 'utf8');
+    const plugin = await readFile(new URL('../../../.claude/skills/ui-ux-pro-max/references/' + file, import.meta.url), 'utf8');
+    expect(bundled.replace(/\r\n/g, '\n')).toBe(plugin.replace(/\r\n/g, '\n'));
+    if (file === 'quick-reference.md') {
+      expect(bundled).toContain('`ime-composition-enter`');
+      expect(new Set([...bundled.matchAll(/^- `([^`]+)`/gm)].map(match => match[1])).size).toBeGreaterThanOrEqual(241);
     }
   }
 });

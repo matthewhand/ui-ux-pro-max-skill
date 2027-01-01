@@ -198,7 +198,7 @@ export async function renderSkillFile(config: PlatformConfig, isGlobal = false):
   // Load quick reference if needed
   let quickReferenceContent = '';
   if (config.sections.quickReference) {
-    quickReferenceContent = await loadTemplate('base/quick-reference.md');
+    quickReferenceContent = await loadTemplate('base/quick-index.md');
   }
 
   // scriptPath is relative to the platform root. Generated commands run from
@@ -218,6 +218,7 @@ export async function renderSkillFile(config: PlatformConfig, isGlobal = false):
   content = content
     .replace(/\{\{TITLE\}\}/g, config.title)
     .replace(/\{\{DESCRIPTION\}\}/g, config.description)
+    .replace(/\{\{REFERENCE_PATH\}\}/g, commandScriptPath.replace(/scripts\/search\.py$/, 'references'))
     .replace(/\{\{SCRIPT_PATH\}\}/g, commandScriptPath)
     .replace(/\{\{SKILL_OR_WORKFLOW\}\}/g, config.skillOrWorkflow)
     .replace(/\{\{QUICK_REFERENCE\}\}/g, quickRefWithNewline);
@@ -478,7 +479,24 @@ export async function generatePlatformFiles(
   }
 
   await mkdir(dataDir, { recursive: true });
+  const references = join(dataDir, 'references');
+  const guides = ['quick-reference.md', 'pro-rules.md'];
+  // Keep user-authored files intact on initial install and refuse redirected writes.
+  for (const path of [references, ...guides.map(name => join(references, name))]) {
+    const stat = await lstat(path).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+      return undefined;
+    });
+    if (!stat) continue;
+    if (path === references ? !stat.isDirectory() : !stat.isFile() || !force) {
+      throw new Error(`Cannot install review references over ${path}`);
+    }
+  }
   await copyDataAndScripts(dataDir);
+  await mkdir(references, { recursive: true });
+  for (const name of guides) {
+    await writeFile(join(references, name), await loadTemplate('base/' + name), 'utf8');
+  }
 
   // Install the sibling sub-skills (banner-design, brand, design, ...) next to
   // the orchestrator so all 7 skills are delivered.
@@ -524,6 +542,7 @@ export async function planPlatformInstallActions(
   }
   actions.push(`Would write: ${skillFilePath}`);
   actions.push(`Would copy data + scripts: ${dataDir}`);
+  actions.push(`Would copy review references: ${join(dataDir, 'references')}`);
 
   const subSkills: string[] = [];
   for await (const name of subSkillsToCopy(skillsParentDir, force)) {

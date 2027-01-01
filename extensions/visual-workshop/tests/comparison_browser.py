@@ -5,12 +5,13 @@ import sys
 from playwright.sync_api import expect, sync_playwright
 
 
-def exercise(browser, width, height):
+def exercise(browser, width, height, fixture=None):
     page = browser.new_page(viewport={"width": width, "height": height})
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.on("request", lambda req: errors.append(req.url) if not req.url.startswith("file:") else None)
-    page.goto((Path(__file__).resolve().parents[1] / "references/comparison.html").as_uri())
+    example = fixture or Path(__file__).resolve().parents[1] / "references/comparison.html"
+    page.goto(example.as_uri())
     picker = page.get_by_role("combobox", name="Event")
     prev = page.get_by_role("button", name="Previous")
     nxt = page.get_by_role("button", name="Next")
@@ -30,8 +31,8 @@ def exercise(browser, width, height):
                 return r.top >= 0 && r.bottom <= innerHeight &&
                   el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
               })
-        }""")
-        if len(sys.argv) > 1:
+        }"""), "Current context or action clipped or obstructed"
+        if fixture is None and len(sys.argv) > 1:
             page.screenshot(path=Path(sys.argv[1]) / f"compare-{width}-{key}.png")
 
     check("bd", "Match", 1)
@@ -75,7 +76,7 @@ def exercise(browser, width, height):
         picker.select_option("cx")
         expect(verdict).to_have_text("Different event")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        if len(sys.argv) > 1:
+        if fixture is None and len(sys.argv) > 1:
             page.screenshot(path=Path(sys.argv[1]) / "compare-text.png")
         assert page.evaluate("""() => ['next','current','verdict'].every(id => {
             const r = document.getElementById(id).getBoundingClientRect();

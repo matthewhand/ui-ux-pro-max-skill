@@ -1,57 +1,19 @@
-## When to Apply
+# Quick Reference — Full Rule Set (all 10 categories)
 
-当任务涉及 **UI 结构、视觉设计决策、交互模式或用户体验质量控制** 时，应使用此 Skill。
+Read the section for the current task. Search the UX catalog for worked examples.
 
-### Primary Use Cases
+## Contents
 
-在以下情况此 Skill 最为有用：
-
-- 设计新的页面（Landing Page、Dashboard、Admin、SaaS、Mobile App）
-- 创建或重构 UI 组件（按钮、弹窗、表单、表格、图表等）
-- 选择配色方案、字体系统、间距规范或布局体系
-- 审查 UI 代码的用户体验、可访问性或视觉一致性
-- 实现导航结构、动效或响应式行为
-- 做产品层级的设计决策（风格、信息层级、品牌表达）
-- 提升界面的感知质量、清晰度或可用性
-
-### Recommended
-
-在以下情况建议使用此 Skill：
-
-- UI 看起来"不够专业"，但原因不明确
-- 收到可用性或体验方面的反馈
-- 准备上线前的 UI 质量优化
-- 需要对齐跨平台设计（Web / iOS / Android）
-- 构建设计系统或可复用组件库
-
-### Skip
-
-在以下情况无需使用此 Skill：
-
-- 纯后端逻辑开发
-- 仅涉及 API 或数据库设计
-- 与界面无关的性能优化
-- 基础设施或 DevOps 工作
-- 非视觉类脚本或自动化任务
-
-**判断准则**：如果任务会改变某个功能 **看起来如何、使用起来如何、如何运动或如何被交互**，就应该使用此 Skill。
-
-## Rule Categories by Priority
-
-*供人工/AI 查阅：按 1→10 决定先关注哪类规则；需要细则时用 `--domain <Domain>` 查询。脚本不读取本表。*
-
-| Priority | Category | Impact | Domain | Key Checks (Must Have) | Anti-Patterns (Avoid) |
-|----------|----------|--------|--------|------------------------|------------------------|
-| 1 | Accessibility | CRITICAL | `ux` | Contrast 4.5:1, Alt text, Keyboard nav, Aria-labels | Removing focus rings, Icon-only buttons without labels |
-| 2 | Touch & Interaction | CRITICAL | `ux` | Min size 44×44px, 8px+ spacing, Loading feedback | Reliance on hover only, Instant state changes (0ms) |
-| 3 | Performance | HIGH | `ux` | WebP/AVIF, Lazy loading, Reserve space (CLS &lt; 0.1) | Layout thrashing, Cumulative Layout Shift |
-| 4 | Style Selection | HIGH | `style`, `product` | Match product type, Consistency, SVG icons (no emoji) | Mixing flat & skeuomorphic randomly, Emoji as icons |
-| 5 | Layout & Responsive | HIGH | `ux` | Mobile-first breakpoints, Viewport meta, No horizontal scroll | Horizontal scroll, Fixed px container widths, Disable zoom |
-| 6 | Typography & Color | MEDIUM | `typography`, `color` | Base 16px, Line-height 1.5, Semantic color tokens | Text &lt; 12px body, Gray-on-gray, Raw hex in components |
-| 7 | Animation | MEDIUM | `ux` | Context-aware timing, Motion conveys meaning, Spatial continuity | One duration for every transition, Animating width/height, No reduced-motion |
-| 8 | Forms & Feedback | MEDIUM | `ux` | Visible labels, Error near field, Helper text, Progressive disclosure | Placeholder-only label, Errors only at top, Overwhelm upfront |
-| 9 | Navigation Patterns | HIGH | `ux` | Predictable back, Bottom nav ≤5, Deep linking | Overloaded nav, Broken back behavior, No deep links |
-| 10 | Charts & Data | LOW | `chart` | Legends, Tooltips, Accessible colors | Relying on color alone to convey meaning |
+- [1. Accessibility (CRITICAL)](#1-accessibility-critical)
+- [2. Touch & Interaction (CRITICAL)](#2-touch--interaction-critical)
+- [3. Performance (HIGH)](#3-performance-high)
+- [4. Style Selection (HIGH)](#4-style-selection-high)
+- [5. Layout & Responsive (HIGH)](#5-layout--responsive-high)
+- [6. Typography & Color (MEDIUM)](#6-typography--color-medium)
+- [7. Animation (MEDIUM)](#7-animation-medium)
+- [8. Forms & Feedback (MEDIUM)](#8-forms--feedback-medium)
+- [9. Navigation Patterns (HIGH)](#9-navigation-patterns-high)
+- [10. Charts & Data (LOW)](#10-charts--data-low)
 
 ## Quick Reference
 
@@ -121,7 +83,7 @@
 - `main-thread-budget` - Keep per-frame work under ~16ms for 60fps; move heavy tasks off main thread (HIG, MD)
 - `progressive-loading` - Use skeleton screens / shimmer instead of long blocking spinners for >1s operations (Apple HIG)
 - `input-latency` - Keep input latency under ~100ms for taps/scrolls (Material responsiveness standard)
-- `tap-feedback-speed` - Provide visual feedback within 100ms of tap (Apple HIG)
+- `tap-feedback-speed` - Show pressed feedback immediately, independently of animation duration
 - `debounce-throttle` - Use debounce/throttle for high-frequency events (scroll, resize, input)
 - `offline-support` - Provide offline state messaging and basic fallback (PWA / mobile)
 - `network-fallback` - Offer degraded modes for slow networks (lower-res images, fewer animations)
@@ -191,7 +153,7 @@
 - `excessive-motion` - Animate 1-2 key elements per view max
 - `easing` - Use deceleration when arriving, acceleration when leaving, and linear motion for genuinely constant-rate progress or rotation
 - `motion-meaning` - Every animation must express a cause-effect relationship, not just be decorative (Apple HIG)
-- `state-transition` - State changes (hover / active / expanded / collapsed / modal) should animate smoothly, not snap
+- `state-transition` - Keep state feedback immediate. Use transitions only when helpful and respect reduced motion.
 - `continuity` - Page/screen transitions should maintain spatial continuity (shared element, directional slide) (Apple HIG)
 - `parallax-subtle` - Use parallax sparingly; must respect reduced-motion and not cause disorientation (Apple HIG)
 - `spring-physics` - Prefer spring/physics-based curves over linear or cubic-bezier for natural feel (Apple HIG fluid animations)
@@ -325,9 +287,3 @@
 - `map-popup-text` - Render feature attributes in popups as text (setDOMContent/setText), not interpolated HTML (XSS)
 - `map-clustering` - Cluster dense points at low zoom with counts; serve large geodata as vector tiles instead of huge GeoJSON
 - `map-reduced-motion` - Keep camera flights non-essential and skip custom map animation loops under prefers-reduced-motion
-
-## How to Use
-
-Search specific domains using the CLI tool below.
-
----
