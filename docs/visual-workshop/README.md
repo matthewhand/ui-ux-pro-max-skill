@@ -4,7 +4,7 @@ A local companion to [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-p
 The [public routing guide](../../AGENTS.md) already lists brand, banner and design skills.
 This independent workflow turns a structured brief into deterministic editable proofs and
 a local review board. It uses no private implementation, model credentials, remote fonts or
-paid services. The existing installer and skill mirrors are unchanged.
+paid services. The companion runs independently of the core installer.
 
 ![Tide Atlas, a cream and navy banner with a red sun over three waves](tide-atlas.svg)
 
@@ -54,6 +54,8 @@ For desktop apps, use the [Windows menu checklist and fictional review](../../ex
 to question tray and context-menu commands, focus, capability states and failure recovery.
 
 ## Review a reusable UI
+
+[Check touch, mouse and keyboard](../../extensions/visual-workshop/references/input.md) with the offline trail example. The optional catalog search requires the full fork.
 
 Use the [review criterion](../../extensions/visual-workshop/references/registry.md)
 with an application or a screenshot comparison. The offline interactive example

@@ -25,6 +25,7 @@ def exercise(browser, name, width, touch, hybrid=False):
         # This leaves matchMedia unchanged and exercises both rules together.
         page.evaluate("""query => {
           const rule = [...document.styleSheets[0].cssRules].find(r => r.conditionText === query);
+          if (!rule) throw new Error('Missing input media rule ' + query);
           rule.media.mediaText = 'all';
         }""", "(any-hover: hover)" if touch else "(any-pointer: coarse)")
 

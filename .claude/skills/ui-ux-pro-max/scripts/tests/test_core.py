@@ -260,7 +260,9 @@ class TestDomainDetection(unittest.TestCase):
         for query in ("any-hover", "any-pointer", "any-hover any-pointer", "hybrid tablet touch"):
             with self.subTest(query=query):
                 self.assertEqual(detect_domain(query), "ux")
-                first = search(query, max_results=1)["results"][0]
+                results = search(query, max_results=1)["results"]
+                self.assertTrue(results, f"Expected a UX result for {query!r}")
+                first = results[0]
                 self.assertEqual(first["Issue"], "Hybrid Input and Touch Targets")
                 self.assertIn("keyboard", first["Do"])
                 self.assertIn("any-pointer: coarse", first["Do"])
