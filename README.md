@@ -1,5 +1,19 @@
 # [UI UX Pro Max](https://uupm.cc)
 
+## What this fork adds
+
+[Visual Workshop](docs/visual-workshop/README.md) is an optional, local companion to the upstream UI/UX Pro Max design-intelligence skill. It adds a proof-and-review workflow without replacing the upstream installer or its search engine.
+
+- **Editable visual concepts**: create original SVG identity, logo, banner and campaign studies, then compare them in a responsive offline review board. Check readability, contrast and crop rather than treating concepts as implementation evidence.
+- **Reusable resource interfaces**: [review zero, one and many configured resources](extensions/visual-workshop/references/registry.md), capability states, ordering, stable identity and focus across viewport sizes. Keep instance-specific configuration out of core UI defaults.
+- **End-to-end UX evidence**: [trace the complete user journey](extensions/visual-workshop/references/journey.md) from entry through action, feedback, recovery and return. Pair real captures with clearly labeled concepts, weigh product impact, and revise the implementation plan.
+- **Desktop interaction**: [review Windows tray and context menus](extensions/visual-workshop/references/windows-menu.md), prioritizing useful commands, scope, state, keyboard navigation and safe recovery.
+
+### Experimental next: spatial interaction patterns
+
+Three-dimensional interfaces should earn their complexity. First prove a small, working WebGL/Three.js interaction against a comparable 2D workflow and measure task completion, interaction accuracy, clarity, responsiveness, accessibility and rendering cost. Preserve a keyboard-operable 2D fallback. Then extract an engine-neutral interaction and scene-data contract, and demonstrate the same pattern in a second renderer before advertising it as reusable. This is a proposed experiment, not an implemented or validated fork feature.
+
+See [the companion skill](extensions/visual-workshop/SKILL.md) for running the existing review workflows and [the Visual Workshop guide](docs/visual-workshop/README.md) for documented examples and tests.
 <p align="center">
   <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.az.md">🇦🇿 Azərbaycanca</a> |
   <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/README.ar.md">🇸🇦 العربية</a> |

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Resource registry · Visual Workshop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f6;color:#222522;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:64rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+h1{font:normal clamp(2rem,6vw,4rem)/1.1 Georgia,serif;margin:.5em 0}
+small{font:bold .85rem monospace;letter-spacing:.08em}
+nav,.actions{display:flex;gap:.5rem;flex-wrap:wrap}
+button{min-height:44px;min-width:44px;font:inherit;background:white;color:inherit;
+ border:1px solid #60645e;border-radius:.4rem;padding:.5rem .8rem;cursor:pointer}
+button:enabled:hover{background:#e0eee7;color:#163928}
+#add{background:#163928;color:white}
+button:disabled{color:#525650;background:#ededeb;border-style:dashed;cursor:default}
+:focus-visible{outline:3px solid #204aed;outline-offset:2px}
+ol{padding:0;list-style:none}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;
+ border-top:1px solid #9da19b;padding:1rem 0;overflow-wrap:anywhere}
+strong,span{display:block}
+span{color:#48524c}
+#status{font-weight:600;overflow-wrap:anywhere}
+@media(max-width:52rem){li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<small>VISUAL WORKSHOP / SYNTHETIC EXAMPLE</small>
+<h1>Resource registry</h1>
+<p>Change the list size, move a resource and check which actions follow it. All changes are local and reset on reload.</p>
+<nav aria-label="Sample list">
+<button data-count="0">Empty</button><button data-count="1">One</button>
+<button data-count="12">Many</button><button id="add">Add resource</button>
+</nav>
+<p id="status" role="status"></p>
+<ol aria-label="Resources" role="list"></ol>
+<noscript>This interactive example requires JavaScript.</noscript>
+</main>
+<script>
+'use strict';
+const list = document.querySelector('ol');
+const add = document.querySelector('#add');
+const statusLine = document.querySelector('#status');
+let nextId, resources;
+
+// Fixture values live here. Production rows come from a configured registry.
+function sample() {
+  const id = nextId++;
+  const name = id <= 2 ? 'Sample' : id === 3 ? 'LongName'.repeat(12) : 'Example ' + id;
+  return {id, name, canPreview: id % 2 === 1};
+}
+function reset(count) {
+  nextId = 1;
+  resources = Array.from({length: count}, sample);
+  render();
+}
+function render(message = '', focusId) {
+  list.replaceChildren();
+  const count = resources.length;
+  statusLine.textContent = message + (count ? count + (count === 1 ? ' resource' : ' resources')
+    : 'No resources yet. Add a resource to start.');
+  let focusTarget = add;
+  resources.forEach((item, index) => {
+    const row = document.createElement('li');
+    row.dataset.id = item.id;
+    const info = document.createElement('div');
+    const title = document.createElement('strong');
+    title.tabIndex = -1;
+    title.textContent = item.name + ' · #' + item.id;
+    const reason = document.createElement('span');
+    reason.id = 'reason-' + item.id;
+    reason.textContent = item.canPreview ? 'Preview available' : 'Preview unavailable for this resource';
+    info.append(title, reason);
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    function control(label, disabled, run) {
+      const button = document.createElement('button');
+      button.textContent = label;
+      button.setAttribute('aria-label', label + ' ' + title.textContent);
+      button.disabled = disabled;
+      button.onclick = run;
+      actions.append(button);
+      return button;
+    }
+    const preview = control('Preview', !item.canPreview, () => {
+      statusLine.textContent = 'Sample preview for ' + title.textContent;
+    });
+    preview.setAttribute('aria-describedby', reason.id);
+    function move(to) {
+      resources.splice(index, 1);
+      resources.splice(to, 0, item);
+      render('Moved #' + item.id + ' to position ' + (to + 1) + '. ', item.id);
+    }
+    control('Up', index === 0, () => move(index - 1));
+    control('Down', index === count - 1, () => move(index + 1));
+    control('Remove', false, () => {
+      resources.splice(index, 1);
+      const neighbor = resources[index] || resources[index - 1];
+      render('Removed #' + item.id + '. ', neighbor?.id ?? null);
+    });
+    row.append(info, actions);
+    list.append(row);
+    if (item.id === focusId) focusTarget = title;
+  });
+  if (focusId !== undefined) focusTarget.focus();
+}
+document.querySelectorAll('[data-count]').forEach(button => {
+  button.onclick = () => reset(Number(button.dataset.count));
+});
+add.onclick = () => {
+  const item = sample();
+  resources.push(item);
+  render('Added #' + item.id + '. ', item.id);
+};
+reset(1);
+</script>
+</html>

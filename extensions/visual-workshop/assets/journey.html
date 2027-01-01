@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Journey review · $goal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6f0;color:#202925;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:72rem;margin:auto;padding:clamp(1rem,5vw,4rem)}
+header,b,em{font:700 .82rem/1.55 monospace;text-transform:uppercase;letter-spacing:.045em}
+header{border-bottom:3px solid;padding-bottom:14px}
+h1,h2{font:normal clamp(2.1rem,4.7vw,4rem)/1.06 Georgia,serif;max-width:28ch;margin:.6em 0}
+h2{max-width:none;font-size:clamp(1.7rem,3vw,2.3rem);border-top:1px solid #898f86;padding-top:22px;margin-top:40px}
+h3{margin-bottom:10px}
+p{margin:.5rem 0 1rem}
+.pair,.scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair>div{background:white;border:1px solid #d2d6cd;padding:clamp(.85rem,2vw,1.4rem)}
+.pair>.after{background:#e0eee6;color:#113d32;border-color:#b1d5c3}
+.action{display:inline-block;padding:.6rem 1rem;background:#124a3a;color:white;border-radius:6px;font-weight:bold}
+.state{color:#405248;margin-bottom:2rem}
+img{display:block;width:100%;height:auto;margin-top:.5rem}
+ul{padding:0;list-style:none}
+li{display:grid;grid-template-columns:1fr 3fr auto;gap:16px;padding:12px 0;border-top:1px solid #c7cdc4}
+em{color:#883718}
+.scores{font-size:.88rem;gap:6px}
+.scores span{display:flex;justify-content:space-between;gap:5px;border-top:1px solid #d2d6cd;padding-top:4px}
+.scores strong{color:#145341}
+footer{padding:1rem;background:#173e34;color:white;margin-top:2rem}
+@media(max-width:740px){.pair,li{grid-template-columns:1fr}li{gap:4px}}
+@media(max-width:420px){.scores{grid-template-columns:1fr}}
+@media print{section,li,.pair>div{break-inside:avoid}}
+</style>
+<main>
+<header>Visual workshop &nbsp; / &nbsp; $source journey</header>
+<h1>$goal</h1>
+<b>Baseline</b><p>$baseline</p>
+<h2>01 &nbsp; Entry to return</h2>
+<p>Counts reflect the supplied paths. Confirm behavior separately on each $medium.</p>
+<div class="pair">$routes</div>
+<h2>02 &nbsp; Screen sequence</h2>
+<p>Read each pair in order. Proposed controls are illustrations. Only a supplied capture shows an observed screen.</p>
+$panels
+<h2>03 &nbsp; Recovery paths</h2>
+<div class="pair">$exceptions</div>
+<h2>04 &nbsp; Acceptance matrix</h2>
+<p>Test each case on both paths. Record observed counts, outcomes and evidence in the private review.</p>
+<ul>$checks</ul>
+<h2>05 &nbsp; Product impact</h2>
+<b>Users and goals</b><p>$users</p>
+<b>Current boundaries</b><p>$boundaries</p>
+<p>Judgment scale from 1 (least favorable) to 5 (most favorable). Higher cost or migration risk earns a lower score. No automatic winner.</p>
+<div class="pair">$options</div>
+<h2>06 &nbsp; Revised plan / $choice</h2>
+<p>$reason</p>
+<b>Product and UI</b><p>$plan</p>
+<b>Implementation order</b><p>$sequence</p>
+<b>Rollback</b><p>$rollback</p>
+<b>Release criteria</b><p>$acceptance</p>
+<footer>Proposal only. Record the decision and evidence in the existing private issue before implementation. Preserve approval and access boundaries.</footer>
+</main>
+</html>
