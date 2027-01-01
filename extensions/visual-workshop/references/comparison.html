@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Dispatch review · Visual Workshop</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; font:1rem/1.45 system-ui,sans-serif; color:#172f42; background:#f5f5ef }
+main { max-width:44rem; padding:min(1rem,4vw); margin:auto; overflow-wrap:anywhere }
+small { font:bold .8rem monospace; letter-spacing:.06em }
+h1 { font:normal 2rem Georgia,serif; margin:.5rem 0 }
+p { margin:.5rem 0 }
+nav { display:flex; gap:.5rem; margin:.5rem 0 }
+select,button { min-height:46px; border:1px solid #35536a; background:white; color:inherit;
+  padding:.5rem; font:inherit; border-radius:.4rem }
+button { flex:1 0 auto; cursor:pointer; padding-inline:.25rem; white-space:nowrap }
+button[aria-disabled=true] { color:#515960; background:#eaebe7; border-style:dashed; cursor:default }
+select { width:100% }
+:focus-visible { outline:3px solid #1a52d0; outline-offset:2px }
+#review { padding:.25rem 0 }
+#verdict { border-left:.3rem solid #9d5215; background:#ffedcb; padding:.6rem; font-weight:bold }
+#verdict[data-match=true] { background:#daeee4; border-color:#0f725d }
+</style>
+<main>
+  <small>VISUAL WORKSHOP / SYNTHETIC LOG</small>
+  <h1>Dispatch review</h1>
+  <p>Compare the manifest with the gate scan. Each source shows event ID / revision / action.</p>
+  <section id="review" aria-label="Compare event">
+    <div id="context">
+      <label for="event">Event</label>
+      <select id="event"></select>
+      <nav aria-label="Step through events">
+        <button id="prev">Previous</button><button id="next">Next</button>
+      </nav>
+      <div role="status" aria-atomic="true">
+        <strong id="current"></strong>
+        <p id="verdict"></p>
+      </div>
+    </div>
+    <div>
+      <p id="note"></p>
+      <p id="manifest"></p>
+      <p id="scan"></p>
+      <p id="last"></p>
+    </div>
+  </section>
+</main>
+<script>
+const events = [
+  {id:'az', seq:10, title:'Depart', scan:['az', 3, 'Depart']},
+  {id:'cx', seq:2, title:'Inspect', scan:['bd', 3, 'Inspect']},
+  {id:'bd', seq:1, title:'Receive', scan:['bd', 3, 'Receive']},
+  {id:'fp', seq:4, title:'Seal', scan:['fp', 2, 'Seal']},
+  {id:'hm', seq:3, title:'Repack', note:'OversizeParcelForTheNorthernDistributionWarehouse'},
+  {id:'ts', seq:9, title:'Load', scan:['ts', 3, 'Unload']}
+].sort((a,b) => a.seq - b.seq);
+const revision = 3;
+const el = id => document.getElementById(id);
+const picker = el('event');
+for (const e of events) picker.add(new Option(e.seq + ' · ' + e.title, e.id));
+
+function compare(e) {
+  if (!Array.isArray(e.scan) || e.scan.length !== 3 || e.scan.some(value => value == null)) return 'Missing scan';
+  const [id, rev, title] = e.scan;
+  if (id !== e.id) return 'Different event';
+  if (rev < revision) return 'Stale revision';
+  if (rev !== revision) return 'Different revision';
+  if (title !== e.title) return 'Conflicting action';
+  return 'Match';
+}
+
+function render() {
+  const id = location.hash.slice(1) || events[0].id;
+  const index = events.findIndex(e => e.id === id);
+  const e = events[index];
+  picker.value = id;
+  el('prev').setAttribute('aria-disabled', index <= 0);
+  el('next').setAttribute('aria-disabled', !e || index === events.length-1);
+  const verdict = e ? compare(e) : 'Unknown event';
+  el('current').textContent = e ? [e.seq, e.title].join(' · ') : 'Choose an event';
+  el('note').textContent = e?.note || '';
+  el('verdict').textContent = verdict;
+  el('verdict').dataset.match = verdict === 'Match';
+  el('manifest').textContent = e ? 'Manifest · ' + [e.id, revision, e.title].join(' / ') : '';
+  el('scan').textContent = e ? 'Gate scan · ' + (e.scan?.join(' / ') || 'Missing') : '';
+  const last = e && events.slice(0,index+1).reverse().find(row => compare(row) === 'Match');
+  el('last').textContent = e ? 'Latest match through here · ' + (last?.seq ?? 'None') : '';
+  const context = el('context').getBoundingClientRect();
+  if (context.top < 0 || context.bottom > innerHeight) scrollBy(0, context.top - 6);
+}
+
+function move(delta) {
+  const row = events[picker.selectedIndex + delta];
+  if (picker.selectedIndex >= 0 && row) location.hash = row.id;
+}
+picker.onchange = () => { location.hash = picker.value; };
+el('prev').onclick = () => move(-1);
+el('next').onclick = () => move(1);
+window.onhashchange = render;
+window.onpageshow = render;
+history.scrollRestoration = 'manual';
+</script>
+</html>
