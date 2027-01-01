@@ -70,13 +70,18 @@ function compare(e) {
   return 'Match';
 }
 
+function setBoundary(button, blocked) {
+  if (blocked) button.setAttribute('aria-disabled', 'true');
+  else button.removeAttribute('aria-disabled');
+}
+
 function render() {
   const id = location.hash.slice(1) || events[0].id;
   const index = events.findIndex(e => e.id === id);
   const e = events[index];
   picker.value = id;
-  el('prev').setAttribute('aria-disabled', index <= 0);
-  el('next').setAttribute('aria-disabled', !e || index === events.length-1);
+  setBoundary(el('prev'), index <= 0);
+  setBoundary(el('next'), !e || index === events.length-1);
   const verdict = e ? compare(e) : 'Unknown event';
   el('current').textContent = e ? [e.seq, e.title].join(' · ') : 'Choose an event';
   el('note').textContent = e?.note || '';

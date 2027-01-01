@@ -35,12 +35,16 @@ def exercise(browser, width, height):
             page.screenshot(path=Path(sys.argv[1]) / f"compare-{width}-{key}.png")
 
     check("bd", "Match", 1)
+    expect(nxt).to_be_enabled()
+    expect(prev).to_be_disabled()
     page.keyboard.press("Tab")
     expect(picker).to_be_focused()
     page.keyboard.press("Tab")
     page.keyboard.press("Enter")
     expect(prev).to_be_focused()
     check("bd", "Match", 1)
+    expect(nxt).to_be_enabled()
+    expect(prev).to_be_disabled()
     page.keyboard.press("Tab")
     for key, result in [("cx","Different event"), ("hm","Missing scan"),
                         ("fp","Stale revision"), ("ts","Conflicting action"), ("az","Match")]:
@@ -52,6 +56,7 @@ def exercise(browser, width, height):
             expect(page.locator("#scan")).to_contain_text("bd / 3 / Inspect")
         if key == "hm":
             expect(page.locator("#note")).to_contain_text("DistributionWarehouse")
+    expect(prev).to_be_enabled()
     expect(nxt).to_have_attribute("aria-disabled", "true")
     page.keyboard.press("Space")
     check("az", "Match", 10)
@@ -95,8 +100,9 @@ def exercise(browser, width, height):
     expect(page.locator("#scan")).to_be_empty()
     picker.select_option("fp")
     check("fp", "Stale revision", 1)
+    assert page.evaluate("typeof window.compare === 'function'"), "Missing comparison fixture function"
     assert page.evaluate("""() => [[], ['fp', 3], ['fp', null, 'Seal']].every(scan =>
-        compare({id:'fp', title:'Seal', scan}) === 'Missing scan')""")
+        window.compare({id:'fp', title:'Seal', scan}) === 'Missing scan')""")
     assert not errors, errors
     print(width, height, "passed")
     page.close()
