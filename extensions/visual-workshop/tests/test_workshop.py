@@ -59,6 +59,7 @@ class Workshop(unittest.TestCase):
             self.assertEqual(Path(result.stdout.decode().strip()), target / "board.html")
             return {p.name: p.read_bytes() for p in target.iterdir()}
         self.assertFalse(target.exists())
+        return result.stderr
 
     def test_journey_is_deterministic_and_does_not_claim_acceptance(self):
         path = TEMPLATES / "journey.json"
@@ -191,9 +192,25 @@ class Workshop(unittest.TestCase):
         files = self.invoke()
         self.assertNotIn(b"<script>", files["board.html"])
         self.assertIn(b"&lt;i&gt;private", files["board.html"])
+        self.assertIn(b"Sample $brand", files["board.html"])
         self.assertEqual(ET.fromstring(files["banner.svg"])[0].text, self.data["headline"])
         self.assertNotIn(b"House", files["direction.txt"])
         self.assertNotIn(b"private", files["direction.txt"])
+
+    def test_journey_dollar_fields_remain_literal(self):
+        self.data = json.loads((TEMPLATES / "journey.json").read_bytes())
+        self.data["impact"]["plan"] = "See $goal before choosing $baseline."
+        board = self.invoke("--journey")["board.html"]
+        self.assertIn(b"See $goal before choosing $baseline.", board)
+
+    def test_png_size_rejected_before_signature_check(self):
+        image = self.base / "oversized.png"
+        image.write_bytes(b"x" * 5_242_881)
+        error = self.invoke("--compare", image, image, "Old", "New", success=False)
+        self.assertIn(b"PNG exceeds 5 MiB", error)
+        image.write_bytes(b"not a PNG")
+        error = self.invoke("--compare", image, image, "Old", "New", success=False)
+        self.assertIn(b"expected a PNG signature and IEND trailer", error)
 
     def test_invalid_fields(self):
         for change in ({"rights": "unknown"}, {"ink": "#AAAAAA"}, {"accent": "#FFFFFF"},

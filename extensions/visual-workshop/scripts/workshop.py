@@ -221,8 +221,9 @@ def screenshot(path):
     require(path.is_file(), "expected a regular PNG file")
     with path.open("rb") as f:
         raw = f.read(5_242_881)
-    require(len(raw) <= 5_242_880 and raw.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
-            and raw.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82"), "expected a PNG up to 5 MiB")
+    require(len(raw) <= 5_242_880, "PNG exceeds 5 MiB")
+    require(raw.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+            and raw.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82"), "expected a PNG signature and IEND trailer")
     width = int.from_bytes(raw[16:20], "big")
     height = int.from_bytes(raw[20:24], "big")
     require(0 < width <= 8192 and 0 < height <= 8192 and width*height <= 16_000_000,
